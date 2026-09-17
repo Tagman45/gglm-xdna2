@@ -1,0 +1,2005 @@
+FULL CROSS-VALIDATED ANALYSIS
+NaN / FlowKV / QKV16 / INT4 8-column failure
+05/09/2026
+
+I re-evaluated the complete 05/09 evidence against the broader XDNA2/IRON/ggml-xdna history, including the previous BD/DMA offset failures, the INT4 4col/8col issues, the AM-100 geometry corrections, the Qwen3.5-9B kernel work, and the fact that our NPU performance history has repeatedly shown that a successful dispatch or `COMPLETED` status is not sufficient to prove correct data movement.
+
+The current diagnosis should be split into two separate failures:
+
+```
+FAILURE A
+INT4 attention-output GEMV produces catastrophic garbage.
+
+FAILURE B
+FlowKV subsequently switches from finite output to uniform 0x7F81.
+```
+
+Failure A is the first observable numerical corruption.
+
+Failure B is downstream and may involve shared state, scratch, BO contents, persistent kernel state, or an inter-xclbin/context interaction.
+
+The most important new root-cause hypothesis is therefore not "FlowKV is broken".
+
+The highest-priority hypothesis is:
+
+```
+HOST INT4 PACKING / TILE GEOMETRY
+             ↓
+mismatch with compiled GEMV geometry
+             ↓
+INT4 GEMV reads the wrong packed data / scales
+             ↓
+±1e36 output on 4/8 columns
+             ↓
+residual / state corruption
+             ↓
+next FlowKV call returns uniform 0x7F81
+             ↓
+later QKV16 sees NaN
+             ↓
+semantic generation collapses
+```
+
+The exact host/kernel byte-offset mismatch still has to be proven before calling that final.
+
+======================================================================
+
+1. TEST CONFIGURATION
+   ======================================================================
+
+Binary:
+
+```
+repo_0808
+commit 18b583a
+```
+
+Model:
+
+```
+Llama-3.2-1B Q4_0
+```
+
+Enabled paths:
+
+```
+XDNA_ENABLE_QKV16=1
+FlowKV era
+GEMV_INT4
+SWIGLU_INT4
+```
+
+FlowKV geometry:
+
+```
+H16_KV4
+2 × H16_KV4 per layer
+```
+
+Loop form:
+
+```
+kv_h += num_cols
+```
+
+Run:
+
+```
+624 CONT calls
+-n 40
+39 tokens × 16 layers
+```
+
+Additional controls:
+
+```
+short poison scans
+-n 5 / -n 6
+BF16 comparison
+GEMV_INT4_V2 disable test
+v1 fallback
+```
+
+======================================================================
+2. COMPLETE NaN INVENTORY
+=========================
+
+Observed patterns:
+
+```
+0x7F81
+    ~9,968 occurrences
+
+0x7FC1
+    ~7,470 occurrences
+
+0xFFC1
+    ~2,330 occurrences
+
+0xFFC3
+    76 occurrences
+
+0xFFCF
+    76 occurrences
+```
+
+Locations:
+
+```
+0x7F81
+    FlowKV `bo_out`
+    K diagnostic
+    kernel output
+
+0x7FC1 / 0xFFC1 / etc.
+    Q source
+    Q first 8 values
+    downstream QKV16 path
+```
+
+K/V cache:
+
+```
+K_bad = 0
+V_bad = 0
+```
+
+Therefore the NaN population is not primarily originating in K/V storage.
+
+======================================================================
+3. TEMPORAL ORDER — THE MOST IMPORTANT EVIDENCE
+===============================================
+
+CONT #1:
+
+```
+FlowKV
+   ↓
+bo_out finite
+   ↓
+numerically wrong versus CPU
+but NOT NaN
+```
+
+Then:
+
+```
+gemv_int4_v2_K2048_N2048_8col_g32
+   ↓
+attention output
+   ↓
+columns 0..3 explode
+   ↓
+approximately ±1e36
+```
+
+Then CONT #2:
+
+```
+FlowKV
+   ↓
+bo_out = 0x7F81 uniform
+```
+
+Then:
+
+```
+CONT #3 ... CONT #624
+   ↓
+0x7F81 remains uniform
+```
+
+Later:
+
+```
+residual contamination
+   ↓
+RMSNorm
+   ↓
+QKV16
+   ↓
+Q = 0x7FC1 / 0xFFC1 / variants
+```
+
+This is a very strong temporal correlation.
+
+The first catastrophic numerical event is the INT4 attention-output GEMV.
+
+FlowKV becomes catastrophically bad only after that event.
+
+======================================================================
+4. WHAT HAS BEEN REFUTED
+========================
+
+4.1 K/V NaN propagation
+
+The poison scan reports:
+
+```
+K_bad = 0
+V_bad = 0
+```
+
+No NaN/Inf was found in the inspected K/V cache region.
+
+Therefore the following hypothesis is rejected as the primary cause:
+
+```
+corrupt K/V
+   ↓
+FlowKV NaN
+```
+
+The cache is clean at the moment of the first FlowKV failures.
+
+---
+
+4.2 Unstable BO addresses
+
+The observed BOs remain stable:
+
+```
+bo_k   = 0x3F28000
+bo_v   = 0x3F48000
+bo_q   = 0x3620000
+bo_out = 0x3621000
+```
+
+The addresses remain stable across the 624 calls.
+
+Therefore the problem is not simply "FlowKV is using a different BO on the next call".
+
+However:
+
+```
+stable BO address
+    !=
+correct internal offset/layout
+```
+
+An internal stride, offset, BD, or descriptor error remains fully possible.
+
+---
+
+4.3 Dead dispatch / timeout
+
+Every CONT reports:
+
+```
+dispatched
+~0.8–1.3 ms
+completed
+```
+
+So the device is executing the command.
+
+However, our previous XDNA2 reverse work already showed why this is not sufficient evidence of correctness.
+
+We previously encountered descriptor-base and BD offset errors where the command could reach a completed state while the transfer itself was incorrect.
+
+Therefore:
+
+```
+XRT COMPLETED
+    !=
+numerical correctness
+```
+
+This must remain a governance rule for this investigation.
+
+---
+
+4.4 FlowKV era loop itself
+
+The exact same era H16_KV4 loop works in BF16:
+
+```
+288 dispatches
+0 NaN
+clean semantic text
+```
+
+Example:
+
+```
+"The capital of France is Paris."
+```
+
+Therefore:
+
+```
+kv_h += num_cols
+```
+
+is not the strongest primary suspect.
+
+The BF16 control is particularly valuable because it validates the loop and topology under the same general execution model.
+
+======================================================================
+5. BF16 CONTROL — CRITICAL ISOLATION
+====================================
+
+The BF16 path has a much simpler interleaving.
+
+FlowKV is interleaved with:
+
+```
+one BF16 GEMV kernel
+```
+
+and remains clean.
+
+The Q4_0 path is interleaved with several INT4 xclbins, including:
+
+```
+QKV16 4col
+GEMV_INT4 8col
+another GEMV_INT4 path
+SWIGLU_INT4
+```
+
+The corruption appears only in the INT4 path.
+
+Thus the experimental relation is:
+
+```
+FlowKV
+   ↓
+BF16 GEMV
+   ↓
+FlowKV
+   ↓
+works
+```
+
+versus:
+
+```
+FlowKV
+   ↓
+INT4 8col GEMV
+   ↓
+FlowKV
+   ↓
+fails
+```
+
+This does not by itself prove hardware context corruption.
+
+But it makes the INT4 path the priority.
+
+======================================================================
+6. THE v2 → v1 TEST CHANGES THE ROOT-CAUSE RANKING
+==================================================
+
+A naïve test disabled:
+
+```
+GEMV_INT4
+SWIGLU_INT4
+```
+
+and obtained:
+
+```
+clean text
+zero NaN
+~9.2 t/s
+```
+
+But:
+
+```
+NPU dispatches = 0
+```
+
+because the graph gate stopped claiming the Q4_0 operation for NPU execution.
+
+Therefore this is not a valid FlowKV-only isolation.
+
+The decisive test is:
+
+```
+XDNA_DISABLE_GEMV_INT4_V2=1
+```
+
+This keeps the NPU graph alive and causes the v1 kernel to run:
+
+```
+gemv_int4_K2048_N2048_8col
+```
+
+The failure remains.
+
+Therefore:
+
+```
+v2 fails
+↓
+disable v2
+↓
+v1 runs
+↓
+same failure
+```
+
+This strongly reduces the probability of:
+
+```
+"specific v2 binary bug"
+```
+
+and substantially increases the probability of a common component.
+
+The common component is likely one of:
+
+```
+host repacking
+weight representation
+geometry metadata
+stride
+scale layout
+column mapping
+BD/output mapping
+```
+
+======================================================================
+7. PRIMARY NEW HYPOTHESIS — INT4 TILE ABI MISMATCH
+==================================================
+
+There is now a concrete source-level mismatch worth validating.
+
+Target shape:
+
+```
+K = 2048
+N = 2048
+columns = 8
+```
+
+The compiler-side selector currently uses a BF16-oriented capacity calculation.
+
+With:
+
+```
+L1 = 65536 bytes
+reserve = 5120 bytes
+```
+
+usable memory is:
+
+```
+65536 - 5120
+= 60416 bytes
+```
+
+The current BF16-style denominator for this geometry is:
+
+```
+2 × K × 2
+= 2 × 2048 × 2
+= 8192
+```
+
+Thus:
+
+```
+60416 / 8192
+= 7.375
+```
+
+The current selector is reported to choose:
+
+```
+tile_size_input = 4
+```
+
+That exact value must be verified directly from the current `compile.py`.
+
+---
+
+The C++ INT4 repacker uses the packed fragment calculation:
+
+```
+frag = K/2 + (K/32)*2
+```
+
+For:
+
+```
+K = 2048
+```
+
+we obtain:
+
+```
+K/2
+  = 1024
+
+K/32
+  = 64
+```
+
+therefore:
+
+```
+frag
+  = 1024 + 64×2
+  = 1152 bytes
+```
+
+The corresponding capacity calculation is:
+
+```
+60416 / (2 × 1152)
+  = 60416 / 2304
+  ≈ 26.22
+```
+
+and the repacker is reported to select:
+
+```
+m_input = 8
+```
+
+Therefore the suspected contract is:
+
+```
+HOST:
+    m_input = 8
+
+KERNEL:
+    tile_size_input = 4
+```
+
+If these values describe the same logical K-grouping dimension, that is a direct ABI mismatch.
+
+This is currently the strongest concrete hypothesis.
+
+======================================================================
+8. WHY THIS CAN PRODUCE ±1e36
+=============================
+
+Suppose the host packs:
+
+```
+group 0 = 8 rows
+group 1 = 8 rows
+group 2 = 8 rows
+```
+
+while the kernel expects:
+
+```
+group 0 = 4 rows
+group 1 = 4 rows
+group 2 = 4 rows
+group 3 = 4 rows
+```
+
+Then the kernel and host no longer agree on:
+
+```
+weight-group boundaries
+scale boundaries
+tile boundaries
+K indices
+column grouping
+```
+
+Possible effects:
+
+```
+wrong weight offset
+wrong scale offset
+scale from adjacent group
+half-tile misinterpretation
+wrong nibble grouping
+wrong input replication
+wrong column stride
+incorrect accumulator input
+```
+
+The resulting GEMV can easily become numerically meaningless.
+
+The observed signature is:
+
+```
+columns 0..3 → ±1e36
+columns 4..7 → correct or plausible
+```
+
+That 4-of-8 split is particularly interesting because it is consistent with a half-tile / column-group boundary problem.
+
+It is not yet a proof.
+
+We need the exact physical offsets.
+
+======================================================================
+9. IMPORTANT CROSS-CHECK — QWEN 3.5-9B SHAPE
+============================================
+
+Our previously validated Qwen3.5-9B geometry is:
+
+```
+E = 4096
+H = 12288
+layers = 32
+n_head = 16
+n_head_kv = 4
+head_dim = 256
+Q = 8192
+attention group = 8
+```
+
+The corrected backend formulas established previously are:
+
+```
+NCHUNK_K = 16
+
+NCHUNK_DN = 6
+
+GEMV_T = 256
+
+GU_T = 768
+
+DN_T = 768
+```
+
+These formulas were corrected because the older geometry did not correctly cover all K.
+
+That historical correction matters here:
+
+we must not assume that a kernel which works for one 9B shape proves the entire INT4 tiling scheme is correct.
+
+======================================================================
+10. K12288/N4096/8COL IS A CRITICAL INTERNAL CONTROL
+====================================================
+
+For the 9B case:
+
+```
+K = 12288
+N = 4096
+cols = 8
+```
+
+the staging is reported as:
+
+```
+kernel tsi = 2
+```
+
+and the host repacker also uses:
+
+```
+m_input = 2
+```
+
+That path does not show the same catastrophic 4/8-column failure.
+
+This produces a very interesting correlation:
+
+```
+K2048/N2048/8col
+
+    host m_input = 8
+    kernel tsi    = 4
+    → bad
+```
+
+versus:
+
+```
+K12288/N4096/8col
+
+    host m_input = 2
+    kernel tsi    = 2
+    → apparently good
+```
+
+That is exactly the kind of pattern expected if the problem occurs only when the host and kernel grouping disagree.
+
+However, this remains a correlation until the exact selector constraints and memory offsets are inspected.
+
+======================================================================
+11. DO NOT OVERSTATE THE K12288 CONCLUSION
+==========================================
+
+For K=12288:
+
+```
+frag = K/2 + (K/32)*2
+
+     = 6144 + 384×2
+
+     = 6912 bytes
+```
+
+and:
+
+```
+60416 / (2×6912)
+  ≈ 4.37
+```
+
+Therefore the raw L1 capacity alone does not mathematically prove that:
+
+```
+only tsi = 2
+```
+
+is possible.
+
+The actual `select_gemv_tiles()` policy may also depend on:
+
+```
+tile_out
+maximum TSI
+powers of two
+column count
+WT_TILES
+L1 reserves
+DMA requirements
+AIE constraints
+xclbin shape constraints
+```
+
+Therefore the exact selector must be inspected before making a categorical statement about K12288.
+
+======================================================================
+12. THE 0x7F81 MUST BE TREATED SEPARATELY
+=========================================
+
+There are two distinct NaN classes.
+
+Class A:
+
+```
+INT4 GEMV
+    ↓
+±1e36
+```
+
+Class B:
+
+```
+FlowKV
+    ↓
+0x7F81 uniform
+```
+
+Then downstream:
+
+```
+Q
+    ↓
+0x7FC1 / 0xFFC1 / variants
+```
+
+The downstream Q values are consistent with numerical cascade.
+
+The FlowKV `0x7F81` is different because it becomes:
+
+```
+uniform
+```
+
+and remains so.
+
+Possible explanations include:
+
+```
+A. INT4 GEMV corrupts AIE/context state
+
+B. INT4 GEMV corrupts a shared scratch/BO
+
+C. INT4 GEMV leaves persistent kernel state invalid
+
+D. INT4 execution changes some shared resource expected by FlowKV
+
+E. FlowKV itself has a persistent state dependency exposed by
+   the preceding INT4 execution
+```
+
+At this stage the evidence proves:
+
+```
+INT4 corruption
+   precedes
+FlowKV transition to 0x7F81
+```
+
+It does NOT yet prove:
+
+```
+"INT4 overwrote the AIE program/context"
+```
+
+That distinction must remain in the report.
+
+======================================================================
+13. PRIOR XDNA2/IRON EXPERIENCE MAKES THIS DISTINCTION IMPORTANT
+================================================================
+
+Earlier reverse work already identified real failures involving:
+
+```
+BD offsets
+descriptor layout
+NoC DMA descriptors
+Memory Module descriptors
+4D DMA strides
+memory offsets
+```
+
+We previously saw cases where a descriptor offset was wrong while execution still reached a completed state.
+
+Therefore, for this INT4 investigation:
+
+```
+status = completed
+```
+
+is not enough.
+
+We must inspect:
+
+```
+actual descriptor bytes
+actual output addresses
+actual strides
+actual weight offsets
+actual scale offsets
+actual tile boundaries
+```
+
+This is particularly important because the current symptom could be caused by:
+
+```
+wrong data location
+```
+
+rather than:
+
+```
+bad arithmetic.
+```
+
+======================================================================
+14. THE OLD BD/DMA LESSON APPLIES DIRECTLY
+==========================================
+
+Previous reverse work established that different descriptor classes have different sizes:
+
+```
+NoC DMA descriptor
+    32 bytes / 8 dwords
+
+Memory Module DMA descriptor
+    24 bytes / 6 dwords
+```
+
+and that shifting the base by a few bytes can make an apparently valid transaction write/read the wrong fields.
+
+Likewise, IRON 4D DMA uses a specific interpretation of:
+
+```
+sizes
+strides
+offsets
+```
+
+Therefore a GEMV mismatch must be investigated at byte level.
+
+A generic statement like:
+
+```
+"the kernel got the right BO"
+```
+
+is insufficient.
+
+The relevant question is:
+
+```
+"did the kernel consume the exact bytes the repacker intended?"
+```
+
+======================================================================
+15. DECISIVE TEST #1 — DUMP THE PACKED INT4 BUFFER
+==================================================
+
+For:
+
+```
+K2048
+N2048
+8col
+```
+
+dump the exact host-produced packed representation.
+
+Then independently derive the expected layout.
+
+Compare:
+
+```
+byte 0
+byte 1
+...
+byte N
+```
+
+with explicit annotations for:
+
+```
+K-group
+row
+column
+scale
+nibble group
+tile
+tile boundary
+```
+
+The goal is to identify the first byte where:
+
+```
+host representation
+    !=
+expected representation
+```
+
+Then separately calculate what the compiled kernel expects at the same point.
+
+======================================================================
+16. DECISIVE TEST #2 — ZERO INPUT
+=================================
+
+Construct a synthetic GEMV.
+
+Use:
+
+```
+input = 0
+```
+
+and preferably also:
+
+```
+weights = 0
+```
+
+Then the output is analytically known.
+
+For example:
+
+```
+input = 0
+weights = 0
+bias = 0
+```
+
+must give:
+
+```
+output = 0
+```
+
+If the kernel returns:
+
+```
+NaN
+Inf
+±1e36
+arbitrary non-zero values
+```
+
+the failure is below the model semantics.
+
+This isolates:
+
+```
+packing
+memory reads
+DMA
+accumulator initialization
+output store
+kernel state
+```
+
+from:
+
+```
+Qwen/Llama model numerics.
+```
+
+======================================================================
+17. DECISIVE TEST #3 — DETERMINISTIC INT4 PATTERN
+=================================================
+
+Use a recognizable INT4 pattern.
+
+For example:
+
+```
+repeating nibble sequence
+repeating scales
+deterministic input
+```
+
+The expected consumed sequence can then be reconstructed exactly.
+
+This allows us to detect:
+
+```
++4-row shift
++8-row shift
+half-tile shift
+wrong scale group
+wrong column group
+wrong stride
+```
+
+Much faster than using real model weights.
+
+======================================================================
+18. DECISIVE TEST #4 — 4COL VS 8COL
+===================================
+
+Use exactly the same:
+
+```
+K
+N
+weights
+scales
+input
+```
+
+and compare:
+
+```
+4col kernel
+```
+
+against:
+
+```
+8col kernel
+```
+
+If:
+
+```
+4col = correct
+8col = columns 0..3 wrong
+```
+
+then the priority becomes:
+
+```
+8-column tile mapping
+output stride
+replicated-input mapping
+column DMA
+output-store layout
+```
+
+rather than generic INT4 arithmetic.
+
+======================================================================
+19. DECISIVE TEST #5 — V1 VS V2 WITH THE SAME PACKED INPUT
+==========================================================
+
+Run:
+
+```
+v1
+v2
+```
+
+against:
+
+```
+same packed weight buffer
+same activation buffer
+same output BO
+same geometry
+```
+
+Then compare every output element.
+
+Interpretation:
+
+```
+v1 bad
+v2 bad
+    → common packing/layout/input problem is likely
+
+v1 bad
+v2 good
+    → v1 kernel problem
+
+v1 good
+v2 bad
+    → v2 kernel problem
+
+both differ
+    → inspect their consumption layout independently
+```
+
+This test is much stronger than simply changing which xclbin is selected.
+
+======================================================================
+20. DECISIVE TEST #6 — MINIMAL FLOWKV INTERLEAVING MATRIX
+=========================================================
+
+Run these minimal sequences.
+
+TEST A:
+
+```
+FlowKV
+FlowKV
+```
+
+TEST B:
+
+```
+FlowKV
+BF16 GEMV
+FlowKV
+```
+
+TEST C:
+
+```
+FlowKV
+INT4 4col GEMV
+FlowKV
+```
+
+TEST D:
+
+```
+FlowKV
+INT4 8col GEMV
+FlowKV
+```
+
+Expected interpretation:
+
+```
+A clean
+    → FlowKV recurrence itself is likely fine
+
+B clean
+    → generic interleaving is likely fine
+
+C clean
+    → INT4 4col is probably safe
+
+D bad
+    → INT4 8col is the minimal trigger
+```
+
+This is the most direct way to determine whether "8col" itself is the trigger.
+
+======================================================================
+21. DECISIVE TEST #7 — BO CANARIES
+==================================
+
+Surround the relevant buffers with canaries:
+
+```
+[CANARY]
+[REAL INPUT]
+[CANARY]
+```
+
+and similarly:
+
+```
+weights
+output
+scratch
+```
+
+After GEMV, verify all canaries.
+
+If a canary changes:
+
+```
+out-of-bounds write
+```
+
+is directly demonstrated.
+
+If no canary changes:
+
+```
+OOB outside the tested BO is less likely,
+but an internal offset/layout error is still possible.
+```
+
+======================================================================
+22. DECISIVE TEST #8 — LOG EVERY COLUMN OFFSET
+==============================================
+
+For each output column:
+
+```
+col = 0..7
+```
+
+record:
+
+```
+logical column
+physical tile column
+output offset
+output stride
+DMA offset
+```
+
+Do the same for:
+
+```
+weight offset
+scale offset
+```
+
+Then compare:
+
+```
+col0
+col1
+...
+col7
+```
+
+This is essential because the observed corruption is:
+
+```
+4 columns bad
+4 columns good
+```
+
+That is a strong structural clue.
+
+Specifically verify whether any path still assumes:
+
+```
+4-column stride
+```
+
+inside an 8-column kernel.
+
+======================================================================
+23. DECISIVE TEST #9 — ACCUMULATOR INITIALIZATION
+=================================================
+
+If packing and offsets are correct, then inspect:
+
+```
+accumulator initialization
+K-loop initialization
+partial accumulation
+final conversion
+output store
+```
+
+A value on the order of:
+
+```
+±1e36
+```
+
+can also arise from:
+
+```
+uninitialized accumulator
+stale register state
+invalid conversion
+control data interpreted as numeric data
+```
+
+However, v1 and v2 sharing the failure makes this lower priority than the common host representation.
+
+======================================================================
+24. DECISIVE TEST #10 — DISASSEMBLY / COMPILED GEOMETRY
+=======================================================
+
+Do not trust the selector source alone.
+
+For every xclbin under test, record:
+
+```
+kernel name
+compile timestamp
+hash/MD5
+K
+N
+columns
+tile_size_input
+tile_out
+L1 allocation
+output size
+input size
+```
+
+Then prove that the binary actually being executed corresponds to the expected geometry.
+
+This is necessary because stale cached xclbins can otherwise invalidate the experiment.
+
+======================================================================
+25. CACHE INVALIDATION / MD5
+============================
+
+After changing `compile.py`, verify:
+
+```
+old kernel MD5
+new kernel MD5
+```
+
+and:
+
+```
+old timestamp
+new timestamp
+file size
+metadata
+selected geometry
+```
+
+Otherwise:
+
+```
+patched compiler
+   ↓
+old cached xclbin still executed
+```
+
+can produce a false negative.
+
+This is especially important for the existing kernel cache.
+
+======================================================================
+26. PATCH STRATEGY IF THE MISMATCH IS CONFIRMED
+===============================================
+
+If the byte-level analysis proves that:
+
+```
+host m_input
+    !=
+compiled kernel tsi
+```
+
+for INT4 GEMV,
+
+then modify:
+
+```
+compile.py::select_gemv_tiles()
+```
+
+so INT4 selection uses the actual packed fragment size:
+
+```
+frag = K/2 + (K/32)*2
+```
+
+instead of a BF16-derived fragment model.
+
+The required invariant is:
+
+```
+host packing granularity
+    ==
+kernel consumption granularity
+```
+
+for every valid shape.
+
+Do not hard-code K2048.
+
+Fix the general geometry contract.
+
+======================================================================
+27. REQUIRED SHAPE AUDIT
+========================
+
+At minimum audit:
+
+```
+K2048 / N512
+K2048 / N2048
+K2048 / N8192
+K8192 / N2048
+K8192 / N4096
+K12288 / N4096
+```
+
+for:
+
+```
+4col
+8col
+```
+
+and for all relevant paths:
+
+```
+GEMV_INT4
+GEMV_INT4_V2
+QKV16
+SWIGLU_INT4
+FFN16
+```
+
+Produce one table:
+
+```
+K
+N
+cols
+host m_input
+kernel tsi
+fragment bytes
+tile bytes
+input stride
+weight stride
+scale stride
+output stride
+BD length
+BD stride
+```
+
+Any mismatch becomes a suspect.
+
+======================================================================
+28. DO NOT PATCH THE 0x7F81 FIRST
+=================================
+
+It would be a mistake to begin by adding:
+
+```
+NaN → 0
+```
+
+or:
+
+```
+FlowKV fallback
+```
+
+and then declare the system repaired.
+
+The GEMV is already producing:
+
+```
+±1e36
+```
+
+before FlowKV becomes NaN.
+
+Even if the 0x7F81 disappears, the attention result may still be numerically wrong.
+
+The actual order must be:
+
+```
+repair INT4 GEMV
+    ↓
+verify finite numerical output
+    ↓
+verify FlowKV recurrence
+    ↓
+verify QKV16
+    ↓
+verify whole layer
+    ↓
+verify generation
+```
+
+======================================================================
+29. FLM NaN GUARDS — IMPORTANT BUT SECONDARY
+============================================
+
+The earlier FLM-derived safeguards include:
+
+```
+NaN weight → 0
+tiny scale → safe replacement
+NaN activation → 0 before GEMM
+NaN GEMM output → 0
+stable softmax handling
+```
+
+These are valuable protection mechanisms.
+
+They can stop the later cascade:
+
+```
+bad GEMV
+   ↓
+residual
+   ↓
+normalization
+   ↓
+QKV16
+   ↓
+Q NaN
+```
+
+But they cannot correct:
+
+```
+GEMV INT4 = ±1e36
+```
+
+and they cannot repair a broken FlowKV kernel execution.
+
+Therefore:
+
+```
+guards = safety net
+```
+
+not:
+
+```
+root-cause fix
+```
+
+They should be ported after the kernel-level issue is isolated, or at least kept as a controlled secondary mitigation.
+
+======================================================================
+30. RELATION TO THE BROADER XDNA2 PERFORMANCE HISTORY
+=====================================================
+
+This is also consistent with the larger NPU investigation.
+
+Earlier measurements showed:
+
+```
+AIE compute itself is very fast
+transport / DMA dominates wall time
+```
+
+with approximately:
+
+```
+AIE kernel ≈ 0.04 ms
+DMA of ~17.8 MB ≈ 2.01 ms
+total ≈ 2.053 ms
+```
+
+and roughly:
+
+```
+98% transport-bound
+```
+
+We also observed heavy BO churn and substantial host/runtime waiting.
+
+That history tells us two things relevant here:
+
+1. the runtime contains substantial host/device state and memory orchestration;
+2. correctness bugs in the transport/layout layer are entirely plausible and cannot be dismissed simply because the AIE arithmetic itself is fast.
+
+For the current NaN problem, however, the timing evidence is more useful for ordering the kernels than for identifying the exact fault.
+
+======================================================================
+31. RELATION TO THE 9B PROJECT
+==============================
+
+This investigation directly matters to Qwen3.5-9B.
+
+Current 9B status from the broader project:
+
+```
+f3best full-K kernel/replay
+    → replay completes
+```
+
+but complete semantic 9B E2E remains blocked by helper-kernel coverage and correctness.
+
+Relevant missing/unfinished areas included:
+
+```
+FlowKV helper
+INT4 helper paths
+SWIGLU-INT4
+other attention-output kernels
+```
+
+Therefore we must not assume:
+
+```
+"one 9B shape works"
+```
+
+means:
+
+```
+"INT4 GEMV ABI is globally correct".
+```
+
+The K2048/N2048 8col case is precisely the kind of small shape that can reveal a geometry contract bug hidden by a larger shape.
+
+======================================================================
+32. CURRENT ROOT-CAUSE CHAIN
+============================
+
+The evidence currently supports this model:
+
+```
+INT4 host repack
+          │
+          ▼
+possible tile geometry mismatch
+          │
+          ▼
+GEMV INT4 8col
+          │
+          ├──► wrong scales / weights / offsets
+          │
+          ▼
+cols 0..3 ≈ ±1e36
+          │
+          ▼
+invalid attention output
+          │
+          ▼
+residual contamination
+          │
+          ├──────────────► QKV16 NaN later
+          │
+          ▼
+FlowKV next CONT
+          │
+          ▼
+0x7F81 uniform
+          │
+          ▼
+persistent failure
+```
+
+The only unresolved branch is exactly where the INT4 GEMV corruption crosses into the persistent FlowKV failure:
+
+```
+GEMV
+  ↓
+context?
+scratch?
+BO?
+persistent kernel state?
+descriptor?
+other shared resource?
+```
+
+That should be investigated only after the GEMV numerical fault is understood.
+
+======================================================================
+33. ROOT-CAUSE RANKING
+======================
+
+H1 — Host INT4 packing / kernel tile ABI mismatch
+
+```
+PRIORITY: VERY HIGH
+```
+
+Evidence:
+
+```
+v1 and v2 both fail
+common host packing
+host m_input reportedly differs from kernel tsi
+K2048 produces 4/8-column corruption
+K12288 case is internally consistent
+```
+
+---
+
+H2 — 8-column output stride / column mapping / BD mapping
+
+```
+PRIORITY: HIGH
+```
+
+Evidence:
+
+```
+exactly 4 of 8 output columns are catastrophic
+```
+
+---
+
+H3 — Scale/group boundary mismatch
+
+```
+PRIORITY: HIGH
+```
+
+Evidence:
+
+```
+INT4 packed representation has additional scale metadata
+beyond raw 4-bit weights
+```
+
+---
+
+H4 — Accumulator or persistent INT4 kernel state
+
+```
+PRIORITY: MEDIUM
+```
+
+Possible explanation for ±1e36 if layout is correct.
+
+---
+
+H5 — Cross-xclbin / AIE context interaction
+
+```
+PRIORITY: MEDIUM
+```
+
+Important for explaining why the next FlowKV call becomes permanently bad.
+
+Not yet proven as the primary source.
+
+---
+
+H6 — FlowKV era loop
+
+```
+PRIORITY: LOW
+```
+
+BF16 control is clean.
+
+---
+
+H7 — QKV16 snapshot/Q source logic
+
+```
+PRIORITY: VERY LOW as primary cause
+```
+
+Q remains finite before the later cascade.
+
+======================================================================
+34. WHAT WOULD CONSTITUTE A REAL ROOT-CAUSE PROOF
+=================================================
+
+The investigation should not stop at:
+
+```
+"the new kernel no longer emits NaN."
+```
+
+A real proof requires:
+
+1. Show host packed bytes.
+
+2. Show expected packed bytes.
+
+3. Show kernel consumption offsets.
+
+4. Show the exact mismatch, if present.
+
+5. Recompile with corrected geometry.
+
+6. Run the same synthetic input.
+
+7. Demonstrate disappearance of ±1e36.
+
+8. Demonstrate FlowKV remains finite across repeated CONT calls.
+
+9. Demonstrate Q remains finite.
+
+10. Demonstrate semantic output.
+
+11. Only then measure tokens/sec.
+
+The validation hierarchy must therefore be:
+
+```
+byte layout
+    ↓
+DMA / memory correctness
+    ↓
+GEMV numerical correctness
+    ↓
+FlowKV recurrence
+    ↓
+QKV16
+    ↓
+layer correctness
+    ↓
+token correctness
+    ↓
+semantic generation
+    ↓
+performance
+```
+
+======================================================================
+35. MINIMAL REPRODUCTION THAT SHOULD BE FROZEN
+==============================================
+
+Before changing the implementation, freeze this exact reproducer:
+
+```
+repo_0808
+commit 18b583a
+Llama-3.2-1B Q4_0
+QKV16 = enabled
+FlowKV era = enabled
+GEMV_INT4_V2 = enabled
+SWIGLU_INT4 = enabled
+```
+
+Expected failure signature:
+
+```
+CONT #1
+    FlowKV finite
+    INT4 attention output
+    cols 0..3 ≈ ±1e36
+
+CONT #2
+    FlowKV = 0x7F81
+
+CONT #3...
+    FlowKV remains 0x7F81
+```
+
+and:
+
+```
+later Q = 0x7FC1 / variants
+```
+
+This must remain the A/B baseline.
+
+======================================================================
+36. GOVERNANCE VERDICT
+======================
+
+STATUS:
+
+```
+ACCEPT — REVISE ROOT-CAUSE MODEL
+```
+
+The old interpretation:
+
+```
+"FlowKV is the primary broken component"
+```
+
+should be rejected.
+
+The stronger current interpretation is:
+
+```
+INT4 GEMV 8col is the first numerical failure.
+```
+
+The strongest specific hypothesis is:
+
+```
+host INT4 packing / tile geometry
+    does not match
+compiled GEMV tile geometry
+```
+
+For K2048/N2048/8col the reported values are:
+
+```
+host m_input = 8
+kernel tsi   = 4
+```
+
+If those correspond to the same K-grouping semantic, this is a direct contract violation and should be fixed before further FlowKV work.
+
+The 0x7F81 FlowKV failure is then treated as a downstream persistent-state/resource failure whose exact mechanism still needs proof.
+
+======================================================================
+37. IMMEDIATE ACTION ORDER
+==========================
+
+DO NOT:
+
+```
+rewrite FlowKV
+revert the era loop
+remove the Q snapshot
+add broad NaN masking and call it fixed
+recompile every xclbin blindly
+```
+
+DO:
+
+```
+1. Freeze the current K2048/N2048/8col failure.
+
+2. Print the exact `select_gemv_tiles()` result.
+
+3. Print the exact C++ repacker `m_input`.
+
+4. Confirm whether both describe the same logical dimension.
+
+5. Calculate actual host packed-buffer offsets.
+
+6. Calculate actual kernel read offsets.
+
+7. Run zero-input synthetic GEMV.
+
+8. Run deterministic INT4 pattern.
+
+9. Compare 4col vs 8col.
+```
+
+10. Compare v1 vs v2 on identical packed input.
+
+11. Add BO canaries.
+
+12. Audit output/weight/scale strides.
+
+13. Only then patch `select_gemv_tiles()` if the mismatch is proven.
+
+14. Recompile only the affected K2048 kernels first.
+
+15. Verify MD5/cache freshness.
+
+16. Re-run FlowKV interleaving.
+
+17. Then port the FLM NaN guards.
+
+18. Then return to the 9B helper-kernel chain.
+
+======================================================================
+38. FINAL TECHNICAL POSITION
+============================
+
+The most defensible statement as of 05/09/2026 is:
+
+```
+The FlowKV H16_KV4 era loop is not the first observed failure.
+
+The first catastrophic numerical corruption occurs in
+INT4 attention-output GEMV K2048/N2048/8col.
+
+Both v1 and v2 reproduce the problem, so the issue is unlikely
+to be specific to the v2 implementation.
+
+The strongest shared-cause hypothesis is a mismatch between
+host INT4 packing geometry and compiled GEMV tile geometry,
+reportedly host m_input=8 versus kernel tsi=4 for this shape.
+
+The exact byte/offset mismatch still needs to be demonstrated.
+
+The subsequent uniform 0x7F81 in FlowKV is therefore best treated
+as a downstream persistent failure, potentially involving BO,
+scratch, descriptors, kernel state, or AIE context interaction.
+
+The later Q NaNs are a cascade and not the primary source.
+
+NaN guards are useful mitigation, but they are not the root fix.
+
+The next decisive experiment is not another end-to-end run.
+It is a bit-exact host-packing versus kernel-consumption comparison
+on K2048/N2048/8col, preferably with zero and deterministic synthetic
+inputs.
+```
+
+That is the shortest path to a genuinely proven root cause.

@@ -1,0 +1,131 @@
+AMD DEVELOPER NOTICE — UNLICENSED PUBLIC REPO REDISTRIBUTING XDNA2 NPU INFERENCE STACK ARTIFACTS
+=================================================================================================
+
+Date:     2026-09-09
+From:     1bit.MONSTER (https://github.com/1bit-MONSTER/1bit-MONSTER)
+Subject:  https://github.com/GaTmaNnes/xdna2- — public repo with no license, redistributing
+          llama.cpp/ggml(-xdna) binaries and AMD IRON/MLIR-AIE compiled NPU kernels (.xclbin/.insts)
+
+Purpose:  Ecosystem awareness only. No takedown or action is requested against the author.
+          This memo documents verified facts for AMD's developer/ecosystem teams to review
+          licensing and toolchain-redistribution questions at their discretion.
+
+
+1. THE REPOSITORY
+-----------------
+  owner/login:  GaTmaNnes (GitHub user id 280325676)
+  repo:         GaTmaNnes/xdna2-            (note the trailing hyphen)
+  created:      2026-09-04T18:01:24Z
+  last push:    2026-09-08T19:51:12Z
+  license:      NONE declared (GitHub "license": null, no LICENSE file, no README attribution)
+  contents:     174 tracked files (~205 tree entries), ~4.3 MB:
+    bin/            Windows build of llama.cpp with a per-op NPU backend:
+                    llama-cli.exe, llama.dll, ggml.dll, ggml-base.dll, ggml-cpu.dll,
+                    ggml-xdna.dll, mtmd.dll
+    kernels/        45+ .xclbin + .insts kernel-cache pairs (INT4 GEMV, INT4 SwiGLU,
+                    "FlowKV" attention) in directories such as:
+                    decode_layer_f3best_*, decode_front_attn_*, flowkv_H16_KV4_d256_*,
+                    ffn16_2mm_*
+    reproductible/  reproducibility dossier: raw dumps + logs + CSV (donnees/), French
+                    technical reports (rapports/), harness scripts (scripts/), emitter
+                    sources (sources/), frozen witness binaries (temoin/), plus
+                    MANIFEST.md and SHA256SUMS.txt
+    ref/            ref/modeling_qwen3_5.py (upstream HuggingFace file, Apache-2.0 header
+                    retained — the only file carrying a license notice)
+    run_*.sh        launch scripts for the 1B and 9B NPU paths
+
+  The README states the binaries are: "llama-cli.exe (repo_0808, commit 18b583a)" and
+  "binary identical to the archives ... it is the same llama-cli.exe as
+  runtimes_permanents/perop_repo0808 and /e/tmp/repo_0808/build/bin/Release".
+
+
+2. PROVENANCE PER THE AUTHOR'S OWN MANIFEST (reproductible/MANIFEST.md)
+-----------------------------------------------------------------------
+  Component                     | Author's local repo (Windows, E:\ paths)     | Cited commit
+  ------------------------------|-----------------------------------------------|-------------------------------
+  f3best emitter (full-K)       | E:\tmp\iron_am100 (era worktree)             | 42178241db02648c3d54438c5f58b4b265809662 (13/08/2026)
+  ggml-xdna backend (host side) | E:\trixdna_test\repos_soket1                 | dae0a1cefe6287ab65d49ebe94e5dbe5e36773cf (02/09/2026)
+                                |                                               |   "fix(xdna): f3best dispatch TIMEOUT — ninstr=0
+                                |                                               |    (format aie2txn transaction)"
+  IRON windows (compile script) | E:\trixdna_test\repos_iron_windows           | 0efa9e9fd2e53b3cb4fb3bfd179c739bf684718a (01/09/2026)
+  Environment                   | Windows/Strix Point XDNA2, XRT + Windows NPU  | pyxrt, Python 3.13.14
+                                | driver, MLIR-AIE / aiecc pipeline (IRON)     |
+
+  The manifest explicitly attributes kernel compilation to the AMD IRON / MLIR-AIE
+  (aiecc) toolchain. The three cited commits exist only in the author's local repos;
+  they were NOT found in any public repository we checked (see 5. below).
+
+
+3. SHARED LINEAGE WE VERIFIED
+-----------------------------
+  Commit 18b583a1409a285c96731cff6596d4e4f2f075d7 — the "frozen repro" commit his README
+  and our collaboration records both reference — is present in the public fork
+  bong-water-water-bong/llama.cpp (a fork of PrismML-Eng/llama.cpp), authored:
+      openclaw <xdna@openclaw.ai>, 2026-08-07T23:54:09Z
+      "xdna: #205 fix LIVE path matching V-permute as k_perm ..."
+  i.e., the author's Windows runtime stack builds from the same llama.cpp xdna lineage
+  ("ggml-xdna" class backend) that 1bit.MONSTER's team also forks and contributes to.
+
+
+4. CONTEXT: THIS IS A DOCUMENTED CROSS-VALIDATION COLLABORATION
+---------------------------------------------------------------
+  The author (Discord "gatman45", user 497141650812960779) is an independent Windows-side
+  XDNA2 reverse-engineer with a ~1 year public portfolio (e.g. GaTmaNnes/
+  RAPPORT-TECHNIQUE-Optimisation-de-l-inference-LLM-sur-NPU-XDNA2, 2026-07).
+  On 2026-09-04 he opened a public help thread in the 1bit-MONSTER Discord asking for
+  independent technical review of his fused NPU execution path. 1bit.MONSTER engaged in a
+  cross-validation collaboration (2026-09-04/05); both sides' analysis, commitments and
+  thread IDs are recorded in 1bit.MONSTER/1bit-MONSTER:
+      research/ws13-gatman45-xdna-collab/README.md
+      research/ws13-gatman45-xdna-collab/1bit-monster-collab-record.md
+      research/ws13-gatman45-xdna-collab/1bit-monster-reply.txt
+  The public repo GaTmaNnes/xdna2- (created the same day, 2026-09-04) packages the frozen
+  repro and reproducibility dossier that were the subject of that collaboration.
+  The dossier's kernel terminology ("FlowKV", "f3best", repo_0808@18b583a) matches the
+  collaboration records, where it is documented as the author's own work under review.
+
+
+5. RECEIPTS CHECK — WHAT WE RULED OUT (verified 2026-09-09)
+-----------------------------------------------------------
+  - No file in GaTmaNnes/xdna2- is byte-identical to any of the 4,321 files in
+    1bit-MONSTER/1bit-MONSTER main (full blob-hash comparison).
+  - The three manifest commit hashes (section 2) do not exist in any 1bit-MONSTER or
+    bong-water-water-bong repository, local or on GitHub. They are the author's own
+    local commits on his machine.
+  - GitHub code search on unique 1bit-MONSTER content strings finds no standalone copies.
+  - Conclusion: this is not a fork or copy of 1bit-MONSTER code. It is the author's own
+    Windows work that shares an upstream lineage (llama.cpp xdna/ggml) and that
+    1bit-MONSTER formally cross-reviewed at the author's request.
+
+
+6. COMPLIANCE OBSERVATIONS (factual, for AMD's review)
+------------------------------------------------------
+  1. The repository declares NO license. Under default copyright law this makes the
+     whole repo "all rights reserved" — including artifacts that are derivative of
+     permissively-licensed third-party code, which cannot be re-claimed that way.
+  2. It redistributes built binaries of llama.cpp/ggml (MIT) — llama-cli.exe, llama.dll,
+     ggml*.dll — without the MIT copyright/permission notice that MIT requires to be
+     included in distributions. No attribution is given to llama.cpp/ggml, PrismML-Eng,
+     or any contributor of the xdna backend lineage the binaries build from.
+  3. It distributes .xclbin/.insts NPU kernel artifacts compiled (per its own manifest)
+     with the AMD IRON/MLIR-AIE (aiecc) toolchain. Whether redistribution of such
+     artifacts is permitted depends on the IRON/MLIR-AIE license terms and the AMD NPU
+     driver/XRT terms under which they were produced — please confirm.
+  4. No credit is given to the 1bit-MONSTER collaboration that reviewed the work, though
+     that is a courtesy matter rather than a legal one.
+
+  These observations are based on public-repository inspection on 2026-09-09. We have not
+  inspected the author's build machines or confirmed the authorship status of every file.
+
+
+7. SUGGESTED FOLLOW-UPS (AMD's discretion)
+------------------------------------------
+  - Confirm whether IRON/MLIR-AIE-produced kernel artifacts may be redistributed publicly
+    without license/notice, and whether any NPU driver/XRT terms apply.
+  - Optionally reach out to the author to add a LICENSE + third-party NOTICE to the repo
+    (llama.cpp/ggml MIT notice etc.) — likely a two-line fix on their side.
+  - 1bit.MONSTER takes no action against the author and requests none be taken on its
+    behalf; this memo is for awareness and ecosystem hygiene.
+
+  Contacts / references: repo URLs above; collab records in 1bit-MONSTER/1bit-MONSTER;
+  Discord thread 1545394554956423269 (1bit-MONSTER guild).
