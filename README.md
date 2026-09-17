@@ -1,4 +1,4 @@
-ossier factuel de provenance et de collaboration --- GaTmaNnes / 1bit-MONSTER
+Dossier factuel de provenance et de collaboration --- GaTmaNnes / 1bit-MONSTER
 
 Période principale examinée : 4--14 septembre 2026
 Objet : établir une chronologie factuelle du travail XDNA2 de
@@ -720,3 +720,683 @@ sa découverte du dépôt de 1bit ; exposition ultérieure reconnue aux
 documents de 1bit ; attribution des influences réellement identifiables
 ; et conservation de la provenance propre des expériences, mesures,
 artefacts et résultats antérieurs de GaTmaNnes.
+
+
+
+RAPPORT D’ATTRIBUTION ET DE CHRONOLOGIE TECHNIQUE
+
+**XDNA2 / Windows – Distinction avec 1bit-MONSTER**
+
+| | |
+|---|---|
+| **Auteur du rapport** | Travail personnel de l’Auteur |
+| **Date** | 15 septembre 2026 |
+| **Version** | 1.2 – Document unique et complet (ajout plan économique 1bit) |
+| **Statut** | Basé exclusivement sur sources publiques et issues internes datées |
+
+---
+
+## 1. Objet
+
+Ce rapport établit de façon factuelle :
+
+1. L’état réel du chemin Windows XDNA2 de 1bit-MONSTER au 5 août 2026.
+2. L’existence de travaux publics antérieurs de l’Auteur (juin–juillet 2026).
+3. La différence architecturale entre les deux approches.
+4. Les contradictions chronologiques documentées.
+5. Ce qui reste à publier pour verrouiller définitivement l’attribution.
+
+Il ne contient aucune accusation d’intention. Il se limite aux faits vérifiables.
+
+---
+
+## 2. Preuves internes 1bit-MONSTER
+
+### 2.1 Issue #1504 – 5 août 2026
+
+**Titre** : `[Windows NPU] Complete XDNA2 submission shim with reverse-engineered driver constants`  
+**Lien** : https://github.com/1bit-MONSTER/1bit-MONSTER/issues/1504  
+**Ouverte par** : bong-water-water-bong  
+
+**Déclaration officielle de l’issue** :
+
+> « The XDNA 2 NPU path (committed in b1b587523, #1468) is **Linux-only**. The entire submission-to-NPU flow is built on the Linux DRM amdxdna ioctl ABI (`npu-infer/include/npu_utils/amdxdna_accel.h`), which does not exist on Windows. There is **no `_WIN32` path, no Windows NPU shim, and no reverse-engineered Windows driver constants** anywhere in `npu-infer/` (grep for `_WIN32` / `win` yields nothing). »
+
+L’issue demande explicitement :
+
+- la création d’un shim Windows (contexte, BO, synchronisation, fence, soumission) ;
+- le reverse-engineering des constantes du driver Windows, non documentées.
+
+**Fait établi** : au 5 août 2026, 1bit-MONSTER reconnaît lui-même l’absence de chemin XDNA2 natif sous Windows.
+
+### 2.2 Issue #1468 – 4 août 2026
+
+**Lien** : https://github.com/1bit-MONSTER/1bit-MONSTER/issues/1468
+
+Cette issue distingue clairement deux voies :
+
+- **Windows** : ONNX Runtime + VitisAI Execution Provider
+- **Linux natif** : amdxdna / DRM / XRT
+
+Elle précise également les limitations de la voie ONNX/VitisAI pour les LLM :
+
+- pas de pipeline d’export ONNX quantifié pour les modèles LLM ;
+- KV-cache non intégré ;
+- risque de fallback CPU silencieux ;
+- problèmes potentiels de compatibilité ORT / EP.
+
+**Fait établi** : la voie Windows alors présente n’est pas un runtime XDNA2 natif équivalent au chemin Linux.
+
+### 2.3 Revendication publique « 4-day reversal »
+
+Le site 1bit.monster et la documentation (`journey.md`) mettent en avant un reverse-engineering de l’XDNA2 NPU « en 4 jours ».  
+Cette revendication doit être confrontée à la déclaration interne datée du 5 août 2026 (#1504).
+
+---
+
+## 3. Pile Windows officielle AMD / Microsoft
+
+La documentation publique confirme l’existence d’une pile NPU sous Windows, distincte de l’ABI Linux :
+
+```
+Application
+    ↓
+Windows ML
+    ↓
+ONNX Runtime
+    ↓
+VitisAI Execution Provider
+    ↓
+AMD Ryzen AI NPU / XDNA
+```
+
+**Sources officielles** :
+
+- Microsoft Windows ML
+- AMD Ryzen AI Software
+- Dépôt amd/xdna-driver (ABI Linux : CREATE_HWCTX, CREATE_BO, SYNC_BO, EXEC_CMD, WAIT_CMD, etc.)
+
+**Formulation correcte** :
+
+> « Le moteur natif Linux amdxdna de 1bit-MONSTER n’était pas présent ni directement portable sous Windows au 5 août 2026. »
+
+---
+
+## 4. Travaux publics de l’Auteur antérieurs au 4 septembre 2026
+
+| Artefact | Compte / Date | Contenu principal | Lien |
+|----------|---------------|-------------------|------|
+| xdna2-qantizer-projetc | tagmanxdna / **18 juin 2026** | Roofline Qwen3.5-9B INT4 sur XDNA2 Strix Point, gains KV mesurés (+19,4 % et +21,0 %), analyse bande passante, roadmap | GitHub |
+| d2-xdnaopti | gatman45 / **~13 juillet 2026** | Profiler & optimizer XDNA (calibration DDR5/GEMV Windows, fusion d’opérateurs, roofline, quantization mixte, scheduler) | GitHub |
+| FastFlowLM Issue #636 | gatman45 / **23 juillet 2026** | Performance Observations & Validation Roadmap XDNA2 (analyse architecturale, roofline, comparaison empirique) | GitHub (ROCm/FastFlowLM) |
+| ggml-hexagon #18 & #71 | gat45 / Tagman45 / 2026 | Analyses multi-facteurs, MTP, placement HTP/GPU, protocoles de reproduction | GitHub |
+| snapdragon-test-npu | gat45 / 2026 | Archive de reproduction complète (runtime gelé, modèles, scripts, SHA, conditions thermiques) | Hugging Face |
+| htp-npu-runtime | gat45 / 2026 | Rapports techniques détaillés (dont contrôle MoE) | GitHub |
+| xdna2- | GaTmaNnes / **04–08 septembre 2026** | Dossier minimal Windows/Strix Point (f3best, FlowKV, validation reproductible Qwen3.5-9B) | GitHub |
+
+Ces éléments forment une chronologie publique continue de juin à septembre 2026.
+
+---
+
+## 5. Différence architecturale
+
+### 5.1 Approche 1bit-MONSTER (telle que documentée)
+
+```
+MODEL
+  → runtime model-agnostic
+  → sélection de backend / kernels existants
+  → NPU
+```
+
+### 5.2 Approche de l’Auteur
+
+```
+MODEL
+  → MODEL ANALYZER
+  → MODEL IR
+  → COMPUTE IR + MEMORY IR + SCHEDULE IR
+  → XDNA2 CODEGEN
+       (DMA + BO + layout + tiles + synchronisation)
+  → XCLBIN / PDI / TXN
+  → Autotuning + Validation
+  → Programme spécialisé mis en cache
+  → Inférence E2E
+```
+
+Cette seconde approche est de nature **compiler / model-specialized**.  
+Elle ne se réduit pas à une bibliothèque de kernels associée à un runtime générique.
+
+---
+
+## 6. Chronologie des contradictions
+
+| Date | Fait | Source |
+|------|------|--------|
+| 18 juin 2026 | Rapport public de l’Auteur sur XDNA2 / Qwen3.5-9B (roofline + gains KV) | tagmanxdna/xdna2-qantizer-projetc |
+| ~13 juillet 2026 | Profiler/optimizer XDNA (d2-xdnaopti) | gatman45/d2-xdnaopti |
+| 23 juillet 2026 | Issue publique FastFlowLM #636 (observations performance XDNA2) | gatman45 |
+| 4–5 août 2026 | 1bit déclare explicitement l’absence de chemin Windows natif | Issues #1468 et #1504 |
+| Avant le 4 septembre 2026 | Contributions publiques continues (Hexagon, HF, profiling) | gat45 / Tagman45 |
+| 4 septembre 2026 | Publication des travaux Windows de l’Auteur (dépôt xdna2- et associés) | GaTmaNnes/xdna2- |
+| Après le 4 septembre 2026 | Revendications de succès rapide (« 4-day reversal ») | Site 1bit.monster / journey.md |
+
+Le timing « réussi en 4 jours » entre en tension directe avec la déclaration interne du 5 août 2026 et avec les traces publiques antérieures de l’Auteur.
+
+---
+
+## 7. Points encore insuffisamment publiés (côté Auteur)
+
+Les éléments suivants existent selon l’Auteur mais restent peu ou non indexés publiquement :
+
+- Investigations B1–B9
+- Validation G3 (KV)
+- G6 (dynamic group_id)
+- Reverse-engineering des constantes Windows
+- Chaîne runtime Windows complète
+- Isolations f3best / FlowKV détaillées
+- Package de reproduction Windows daté avec SHA256SUMS et scripts
+
+**Action prioritaire** : publication d’un dépôt unique contenant ces éléments avec dates, hashes et procédures de reproduction.
+
+---
+
+## 8. Issues 1bit supplémentaires (contexte technique)
+
+Les issues suivantes illustrent des problèmes concrets rencontrés par 1bit-MONSTER sur le chemin NPU / decode :
+
+| Issue | Problème décrit |
+|-------|-----------------|
+| #47 | Prefill fonctionne → decode autorégressif → tokens incorrects / zeros → blocage |
+| #48 | Deadlock intermittent au démarrage du decode NPU |
+| #52 | Gestion incorrecte des completions / batch par couche |
+| #53 | Corruption mémoire > 128 tokens (`free(): invalid size`) |
+| #50 | Benchmarks nécessitant revalidation après modification du code |
+
+Ces éléments montrent que la chaîne BO / DMA / layout / synchronisation / decode constitue un ensemble de problèmes concrets, et non une simple succession de kernels indépendants.
+
+---
+
+## 9. Plan économique public de 1bit-MONSTER
+
+Le dépôt 1bit-MONSTER contient un plan économique formalisé et public :
+
+**Fichier** : `docs/goals/business-plan.md`  
+**Titre** : *Zaya Co-Host — Business Plan*  
+**Lien** : https://github.com/1bit-MONSTER/1bit-MONSTER/blob/main/docs/goals/business-plan.md
+
+Le ROADMAP du projet le présente explicitement comme un ensemble d’objectifs **aspirational** construits *par-dessus* l’engine (et non comme partie de l’engine lui-même).
+
+### 9.1 Contenu principal du plan
+
+| Élément | Détail |
+|---------|--------|
+| **Produit** | Plateforme de voice cloning + TTS temps réel (« Zaya Co-Host ») |
+| **Prix** | **$19.85 / mois / utilisateur** |
+| **Hardware cible** | AMD Strix Halo (déjà possédé) → scale avec MI300X loués |
+| **Moat revendiqué** | Coût d’inférence ≈ $0 (hardware déjà payé) vs concurrents cloud GPU |
+| **Marge brute** | ~90 % sur Strix Halo seul |
+| **Break-even** | 1 utilisateur (Strix seul) / 37 utilisateurs (avec 1× MI300X) |
+| **Scénarios de scale** | Jusqu’à 10 000 utilisateurs → ~$126k net / mois (avec 100× MI300X) |
+| **Canaux de distribution** | API, OBS plugin, Discord bot, Twitch extension, Web embed, Mobile SDK |
+| **Tiers tarifaires** | Individual $19.85 → Creator $49 → Team $99 → Enterprise $499 |
+
+### 9.2 Positionnement dans le dépôt
+
+Le ROADMAP précise :
+
+> « Aspirational product/business goals built *on* the engine → `docs/goals/` »  
+> et indique que les éléments SaaS / billing / agent stack ont été **retirés** du dépôt pour rester centrés sur l’engine.
+
+### 9.3 Portée factuelle
+
+Ce plan ne prouve ni ne réfute les questions de chronologie Windows / issue #1504.  
+Il établit cependant que le projet 1bit-MONSTER s’inscrit dans une **vision produit + unit economics** formalisée, et non uniquement dans une démarche open-source pure.
+
+---
+
+## 10. Conclusions factuelles
+
+1. Au 5 août 2026, 1bit-MONSTER n’avait **pas** de chemin XDNA2 natif sous Windows (issue #1504).
+2. La voie Windows alors disponible (VitisAI / ONNX) était distincte et incomplète pour les LLM (issue #1468).
+3. L’Auteur dispose de traces publiques continues de **juin à septembre 2026** (roofline, profiler, issue FastFlowLM #636, discussions Hexagon, HF).
+4. L’architecture défendue par l’Auteur (model-driven XDNA2 codegen) est conceptuellement distincte.
+5. Les éléments Windows les plus techniques de l’Auteur restent insuffisamment publiés → point à corriger en priorité.
+6. 1bit-MONSTER dispose d’un plan économique public formalisé (`docs/goals/business-plan.md`) pour un produit voix/co-host construit sur l’engine.
+
+### Ce que ce rapport n’affirme pas
+
+- Une intention de vol.
+- Une copie littérale de code non public.
+- L’invention du JIT, de MLIR ou de la génération de kernels en général.
+
+### Ce qu’il établit
+
+- Une contradiction chronologique documentée.
+- Une distinction technique claire.
+- L’existence d’un corpus public antérieur et continu de l’Auteur (juin → septembre 2026).
+- L’existence d’un plan économique aspirational formalisé côté 1bit-MONSTER.
+
+---
+
+## 11. Recommandations
+
+1. Publier immédiatement un dépôt public unique contenant l’ensemble des artefacts Windows (B1–B9, G3, G6, reverse constants, package de reproduction, SHA256SUMS).
+2. Y joindre ce rapport en l’état (version 1.2).
+3. Conserver un ton strictement factuel et sourcé.
+4. Utiliser les issues #1504, #1468 et #636 (FastFlowLM) comme pièces centrales de toute discussion.
+
+---
+
+## 12. Sources principales
+
+| Source | URL |
+|--------|-----|
+| Issue #1504 (1bit) | https://github.com/1bit-MONSTER/1bit-MONSTER/issues/1504 |
+| Issue #1468 (1bit) | https://github.com/1bit-MONSTER/1bit-MONSTER/issues/1468 |
+| FastFlowLM Issue #636 | https://github.com/ROCm/FastFlowLM/issues/636 |
+| xdna2-qantizer-projetc | https://github.com/tagmanxdna/xdna2-qantizer-projetc |
+| d2-xdnaopti | https://github.com/gatman45/d2-xdnaopti |
+| xdna2- (GaTmaNnes) | https://github.com/GaTmaNnes/xdna2- |
+| ggml-hexagon #18 | https://github.com/ggml-hexagon/ggml-hexagon/discussions/18 |
+| ggml-hexagon #71 | https://github.com/ggml-hexagon/ggml-hexagon/discussions/71 |
+| HF snapdragon-test-npu | https://huggingface.co/gat45/snapdragon-test-npu |
+| htp-npu-runtime | https://github.com/gat45/htp-npu-runtime |
+| amd/xdna-driver | https://github.com/amd/xdna-driver |
+| Site 1bit.monster | https://1bit.monster/ |
+| Business plan 1bit | https://github.com/1bit-MONSTER/1bit-MONSTER/blob/main/docs/goals/business-plan.md |
+
+-APPORT EXHAUSTIF — MATRICE DES SOURCES PRIMAIRES
+
+Attribution, chronologie et distinction technique — XDNA2 / Windows / 1bit-MONSTER
+
+Date de compilation : 17 septembre 2026
+Objet : transformer le corpus Tagman45/gglm-xdna2 en une matrice vérifiable, URL par URL, en séparant les faits primaires, les comparaisons techniques, les inférences et les éléments non démontrés.
+
+
+
+0. RÈGLE MÉTHODOLOGIQUE
+
+Ce rapport ne considère pas qu’une similitude technique constitue automatiquement une preuve de copie.
+
+Chaque élément est classé selon quatre niveaux :
+
+```text
+A = FAIT PRIMAIRE DIRECT
+    Commit, issue, PR, dépôt ou document primaire donnant directement le fait.
+
+B = COMPARAISON TECHNIQUE
+    Deux sources primaires sont comparées ; la similitude est observable,
+    mais l'origine commune ou la dérivation n'est pas démontrée.
+
+C = INFÉRENCE / ATTRIBUTION POSSIBLE
+    La chronologie ou les circonstances rendent une hypothèse plausible,
+    sans preuve directe de dérivation.
+
+D = NON ÉTABLI
+    Le rapport contient le claim, mais la source primaire disponible
+    ne permet pas de l'établir avec suffisamment de précision.
+
+Règle :
+FAIT ≠ SIMILITUDE ≠ ORIGINE ≠ COPIE.
+```
+
+
+
+1. CORPUS GGLM-XDNA2 EXAMINÉ
+
+Le dépôt public Tagman45/gglm-xdna2 contient notamment :
+
+```text
+gglm-xdna2/
+├── DOSSIER_COMPLET.md
+├── CHRONOLOGIE_PREUVES.md
+├── PREUVES_REPERCUSSIONS.md
+├── RESUME_FINAL.md
+├── ANALYSE_REPERCUSSIONS.md
+├── BILEN_FOUILLE.md
+├── ARCHIVAGE_PUBLIC.md
+├── issues_1bit_PREUVES.md
+├── preuve_Windows_NPU_developpement.md
+├── preuve_drivers_xrt.md
+├── preuve_drivers_xrt_avant_xdna2.md
+├── preuve_collaboration_publique.md
+├── preuve_conversation_mp.md
+├── correspondances_code.md
+├── 1bit-monster-collab-record.md
+├── 1bit_build_npu.sh_preuve.md
+├── 1bit_zaya_decode_preuve.md
+├── depots_supplementaires.md
+├── gatman45_Npu-amd.md
+├── FastFlowLM_Issue_636.md
+├── FastFlowLM_Issue_710.md
+├── GaTmaNnes_RAPPORT-TECHNIQUE.md
+├── GaTmaNnes_xdna2-_README.md
+├── GaTmaNnes_xdna2_README_preuve.md
+├── messagea1bit.txt
+└── captures / pièces Discord
+```
+
+Source primaire du corpus :
+https://github.com/Tagman45/gglm-xdna2
+
+
+
+2. CORRECTIONS IMPORTANTES PAR RAPPORT AUX RAPPORTS ANTÉRIEURS
+
+C1 — Issue 1bit #20 : date corrigée
+
+Plusieurs rapports du corpus indiquent :
+
+```text
+19 juillet 2026
+```
+
+La source primaire GitHub indique :
+
+```text
+opened on Jul 4, 2026
+```
+
+Source :
+https://github.com/1bit-systems/1bit-systems/issues/20
+
+Correction :
+
+```text
+04/07/2026
+1bit-systems #20
+        │
+        ├── win32-port branch
+        ├── POSIX → Win32 portability layer
+        ├── xrt_coreutil.dll identifié côté Windows
+        └── 3 inconnues :
+             XRT ABI
+             xclbin format
+             device path
+```
+
+Conclusion corrigée :
+
+> Le 4 juillet 2026, 1bit avait déjà un port Win32 expérimental permettant de compiler l’engin NPU sous Windows, mais plusieurs éléments essentiels du chemin matériel restaient à valider. Cela n’est pas équivalent à un shim XDNA2 natif Windows complet.
+
+
+
+C2 — Issue #1504 : formulation précise
+
+La formulation « 1bit n’avait aucun Windows NPU » est trop générale.
+
+Ce que #1504 établit précisément :
+
+```text
+05/08/2026
+1bit-MONSTER #1504
+
+XDNA2 npu-infer path :
+    Linux-only
+
+Submission :
+    Linux DRM amdxdna ioctl ABI
+
+Absences explicitement déclarées :
+    no _WIN32 path
+    no Windows NPU shim
+    no reverse-engineered Windows driver constants
+```
+
+Source :
+https://github.com/1bit-MONSTER/1bit-MONSTER/issues/1504
+
+Conclusion correcte :
+
+> Au 5 août 2026, le chemin XDNA2 natif `npu-infer` documenté par 1bit-MONSTER était Linux-only et ne possédait pas encore le shim de soumission Windows ni les constantes Windows reverse-engineered nécessaires à la parité avec le chemin Linux.
+
+
+
+C3 — Issue #1468 : ne pas dire « aucun accès matériel »
+
+La source établit surtout :
+
+● backend ONNX/VitisAI ;
+
+● absence de pipeline d’export ONNX LLM adapté ;
+
+● KV-cache non intégré dans cette voie ;
+
+● impossibilité de valider le chemin LLM E2E comme souhaité.
+
+Source :
+https://github.com/1bit-MONSTER/1bit-MONSTER/issues/1468
+
+Il faut éviter de transformer cela en :
+
+> « aucun accès matériel ».
+
+
+
+C4 — « 4 days » versus « ~600 hours »
+
+Le corpus contient à la fois :
+
+> « reverse-engineered the whole stack in 4 days »
+
+et une mention d’environ 600 heures d’ingénierie.
+
+Il n’est pas méthodologiquement correct de présenter automatiquement ces deux nombres comme une contradiction mathématique.
+
+Interprétation prudente :
+
+```text
+"4 days"
+    =
+claim concernant une période de reverse-engineering initial
+
+"~600 hours"
+    =
+claim concernant un volume d'ingénierie
+
+Le périmètre exact des deux métriques n'est pas démontré comme identique.
+```
+
+Source du claim « 4 days » :
+https://github.com/1bit-MONSTER/1bit-MONSTER-scaffold-backup
+
+
+
+C5 — XRT commun ≠ preuve de copie
+
+XRT, xrt_coreutil, xrt::bo, AIE, MLIR-AIE et XDNA sont des technologies communes.
+
+Donc :
+
+```text
+même API
+    ≠
+copie
+
+même architecture
+    ≠
+copie
+
+même problème
+    ≠
+copie
+```
+
+Pour établir une dérivation, il faudrait idéalement :
+
+```text
+diff identifiable
+OU
+artefact identique
+OU
+ligne de code correspondante
+OU
+citation explicite
+OU
+preuve temporelle + transformation traçable
+```
+
+
+
+3. MATRICE PRINCIPALE DES SOURCES PRIMAIRES
+
+|ID |Date      |Source primaire                                                                             |Type          |Fait vérifiable                                                                                           |Niveau|
+|---|----------|--------------------------------------------------------------------------------------------|--------------|----------------------------------------------------------------------------------------------------------|------|
+|P01|13/04/2026|https://github.com/gatman45/Npu-amd                                                         |dépôt         |Travail XDNA2/XRT public ; BO, descriptors, flags, alignements documentés dans le README du dépôt         |A     |
+|P02|20/04/2026|https://github.com/1bit-MONSTER/1bit-MONSTER/commit/20c96c0                                 |commit        |Commit 1bit lié à XRT/CMake et à l’écosystème XRT                                                         |A     |
+|P03|24/04/2026|https://github.com/1bit-MONSTER/1bit-MONSTER/commit/b7a29f2                                 |commit        |XRT C shim skeleton ; lien avec libxrt_coreutil/libxrt                                                    |A     |
+|P04|04/07/2026|https://github.com/1bit-systems/1bit-systems/issues/20                                      |issue         |Port Win32 expérimental ; xrt_coreutil.dll côté Windows ; ABI/xclbin/device path encore à tester          |A     |
+|P05|23/07/2026|https://github.com/ROCm/FastFlowLM/issues/636                                               |issue         |Analyse XDNA2 Windows par `gatman45`, instrumentation et observations de performance                      |A     |
+|P06|16/07/2026|https://github.com/ROCm/FastFlowLM/issues/625                                               |issue         |Contexte de performance/decode XDNA2                                                                      |A     |
+|P07|18/07/2026|https://github.com/ROCm/FastFlowLM/issues/629                                               |issue         |Contexte Linux/XDNA2 decode throughput                                                                    |A     |
+|P08|04/08/2026|https://github.com/1bit-MONSTER/1bit-MONSTER/issues/1468                                    |issue         |ONNX NPU/VitisAI : voie LLM non exploitable E2E telle que décrite                                         |A     |
+|P09|05/08/2026|https://github.com/1bit-MONSTER/1bit-MONSTER/issues/1504                                    |issue         |`npu-infer` XDNA2 Linux-only ; pas de `_WIN32`, pas de shim Windows, constantes Windows à reverse-engineer|A     |
+|P10|22/08/2026|https://github.com/1bit-MONSTER/1bit-MONSTER/issues/1768                                    |issue         |Travail/fusion MoE dans 1bit ; à comparer techniquement, mais pas preuve de copie                         |B     |
+|P11|01/09/2026|https://github.com/1bit-MONSTER/1bit-MONSTER/commit/93d852d                                 |commit        |GEMM/NPU : `instr_bo`, group IDs, Q4NX et mécanismes liés à amdxdna                                       |A     |
+|P12|02/09/2026|https://github.com/1bit-MONSTER/1bit-MONSTER/pull/2036                                      |PR            |Documentation du modèle Windows MCDM et de son rapprochement avec Linux                                   |A     |
+|P13|02/09/2026|https://github.com/1bit-MONSTER/1bit-MONSTER/commit/5e2dddf                                 |commit        |« Windows NPU (MCDM) memory model matched on Linux » ; SharedBO/zero-copy                                 |A     |
+|P14|04/09/2026|https://github.com/GaTmaNnes/xdna2-                                                         |dépôt         |Publication du runtime Windows/XDNA2 et des artefacts de reproduction                                     |A     |
+|P15|04/09/2026|https://github.com/1bit-MONSTER/1bit-MONSTER/commit/727373a                                 |commit        |Fused GU→SiLU→D NPU path ; travail NPU documenté                                                          |A     |
+|P16|04/09/2026|https://github.com/1bit-MONSTER/1bit-MONSTER/commit/7bcfb7d                                 |commit        |Int4-fused dense wiring                                                                                   |A     |
+|P17|05/09/2026|https://github.com/1bit-MONSTER/1bit-MONSTER/commit/568e9ca                                 |commit        |Parallelisation/stream engine weight preparation                                                          |A     |
+|P18|05/09/2026|https://github.com/1bit-MONSTER/1bit-MONSTER/commit/3b3de6d                                 |commit        |`gen_mm_insts` côté npu-infer                                                                             |A     |
+|P19|06/09/2026|https://github.com/ROCm/FastFlowLM/issues/710                                               |issue         |Référence explicite à FLM #636 ; dispatch granularity                                                     |A     |
+|P20|09/09/2026|https://github.com/1bit-MONSTER/1bit-MONSTER/blob/main/CHANGELOG.md                         |document      |Changelog à vérifier pour les changements de licence/évolution du projet                                  |A/B   |
+|P21|14/09/2026|https://github.com/1bit-MONSTER/1bit-MONSTER/pull/2361                                      |PR            |Worker NPU / routage `npu_xrt` ; changement fusionné                                                      |A     |
+|P22|actuel    |https://github.com/1bit-MONSTER/1bit-MONSTER                                                |dépôt         |État courant du projet et historique                                                                      |A     |
+|P23|actuel    |https://github.com/1bit-MONSTER/1bit-MONSTER-scaffold-backup                                |dépôt         |Backup ; claim historique « reverse-engineered … in 4 days »                                              |A     |
+|P24|actuel    |https://github.com/bong-water-water-bong                                                    |profil        |Profil public associé aux dépôts 1bit référencés dans le corpus                                           |A     |
+|P25|actuel    |https://github.com/bong-water-water-bong?tab=repositories                                   |profil        |Liste publique de dépôts                                                                                  |A     |
+|P26|actuel    |https://github.com/1bit-MONSTER                                                             |organisation  |Organisation GitHub                                                                                       |A     |
+|P27|actuel    |https://github.com/amd/xdna-driver                                                          |dépôt AMD     |Driver XDNA Linux / interface Linux                                                                       |A     |
+|P28|actuel    |https://github.com/Xilinx/XRT                                                               |dépôt XRT     |Référence XRT                                                                                             |A     |
+|P29|actuel    |https://github.com/amd/llvm-project                                                         |dépôt AMD LLVM|Référence LLVM                                                                                            |A     |
+|P30|actuel    |https://github.com/Xilinx/mlir-aie                                                          |dépôt         |AIE/MLIR, tiling/data movement                                                                            |A     |
+|P31|actuel    |https://github.com/amd/Triton-XDNA                                                          |dépôt         |Mapping kernels/runtime XDNA                                                                              |A     |
+|P32|actuel    |https://github.com/amd/IRON                                                                 |dépôt         |Architecture/data movement NPU                                                                            |A     |
+|P33|actuel    |https://github.com/ggml-org/llama.cpp/issues/9181                                           |issue         |Référence NPU dans llama.cpp                                                                              |A     |
+|P34|actuel    |https://github.com/ggml-org/llama.cpp/issues/14377                                          |issue         |Référence Ryzen AI NPU                                                                                    |A     |
+|P35|actuel    |https://github.com/GaTmaNnes/RAPPORT-TECHNIQUE-Optimisation-de-l-inf-rence-LLM-sur-NPU-XDNA2|dépôt         |Rapport technique XDNA2, méthodologie D2/HW Fitness                                                       |A     |
+|P36|actuel    |https://github.com/GaTmaNnes/xdna2-/commits/main?since=2026-09-04&until=2026-09-16          |historique    |Historique des commits du dépôt Windows/XDNA2                                                             |A     |
+|P37|actuel    |https://github.com/1bit-MONSTER/1bit-MONSTER/commits/main?since=2026-09-04&until=2026-09-16 |historique    |Historique des commits 1bit dans la même fenêtre                                                          |A     |
+|P38|actuel    |https://github.com/1bit-MONSTER/1bit-MONSTER/blob/main/engine/npu/build_npu.sh              |code          |Build NPU et liens `-lxrt_coreutil`, `-lxrt_core`, `-laiebu`                                              |A     |
+|P39|actuel    |https://github.com/1bit-MONSTER/1bit-MONSTER/blob/main/engine/npu/src/zaya_decode.cpp       |code          |`xrt::device`, `xrt::bo`, sync, xclbin/context/kernel launch                                              |A     |
+|P40|actuel    |https://github.com/Tagman45/gglm-xdna2                                                      |corpus        |Dépôt de documentation/provenance                                                                         |A     |
+
+
+
+4. MATRICE « ANTÉRIORITÉ DOCUMENTAIRE »
+
+```text
+13/04/2026
+GaTmaNnes / Npu-amd
+        │
+        ├── xrt_coreutil.dll
+        ├── BO allocation patterns
+        ├── descriptor observations
+        ├── memory flag 0x17
+        └── 64 KiB alignment
+        │
+        ▼
+20/04/2026
+1bit / 20c96c0
+        │
+        └── XRT/CMake/XRT infrastructure
+        │
+        ▼
+24/04/2026
+1bit / b7a29f2
+        │
+        └── XRT C shim skeleton
+        │
+        ▼
+04/07/2026
+1bit #20
+        │
+        ├── Win32 portability layer
+        ├── xrt_coreutil.dll identifié
+        └── ABI/xclbin/device path encore inconnus
+        │
+        ▼
+23/07/2026
+GaTmaNnes / FLM #636
+        │
+        └── analyse XDNA2 Windows
+        │
+        ▼
+04/08/2026
+1bit #1468
+        │
+        └── ONNX/VitisAI LLM path non exploitable E2E
+        │
+        ▼
+05/08/2026
+1bit #1504
+        │
+        ├── XDNA2 npu-infer = Linux-only
+        ├── no _WIN32
+        ├── no Windows NPU shim
+        └── Windows constants à reverse-engineer
+        │
+        ▼
+02/09/2026
+1bit #2036 / 5e2dddf
+        │
+        └── Windows MCDM memory model matched on Linux
+        │
+        ▼
+04/09/2026
+GaTmaNnes / xdna2-
+        │
+        └── publication du chemin Windows/XDNA2
+        │
+        ▼
+05/09/2026
+Collaboration Record
+        │
+        └── cross-validation Windows ↔ Linux
+        │
+        ▼
+12/09/2026
+Accusation Discord
+        │
+        ▼
+14/09/2026
+PR #2361 / échanges Discord
+```
+
+
+
+5. ISSUE #20 — PORT WIN32 : PREUVE ET LIMITE
+
+Source primaire :
+
+https://github.com/1bit-systems/1bit-systems/issues/20
+
+La source indique :
+
+```text
+04 juillet 2026
+        │
+        ├── win32-port
+        ├── POSIX → Win32 portability layer
+        ├── xrt_coreutil.dll
+        ├── MSVC
+        └── compilation Windows annoncée
+                │
+                ├── XRT ABI : UNKNOWN
+                ├── xclbin format : UNKNOWN
+                └── device path : UNKNOWN
+```
+
+Donc :
+
+```text
+PORTABILITÉ WINDOWS
+        ≠
+CHEMIN XDNA2 WINDOWS VALIDÉ
+```
+
+Cette distinction doit être conservée dans toute version publique.
+
