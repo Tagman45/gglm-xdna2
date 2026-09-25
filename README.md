@@ -1,3 +1,1623 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+================================================================================
+DOSSIER DE DEFENSE FACTUELLE ET DE PROVENANCE
+=============================================
+
+                GATMANNES / TAGMAN45 vs 1BIT-MONSTER
+
+                  XDNA2 / WINDOWS / GGML-XDNA / #205
+
+Date de consolidation : 25 septembre 2026
+Objet : Réponse aux accusations de copie / appropriation de recherche
+Méthode : commits, objets Git, archives, messages datés, issues publiques,
+upstreams, licences, artefacts techniques.
+
+================================================================================
+
+
+
+0. THESE DEFENSIVE
+
+L’accusation générale :
+
+"That repo is all my research not yours"
+
+ne peut pas être établie simplement en montrant :
+
+CODE PRESENT CHEZ 1BIT
+
+          +
+
+CODE PRESENT CHEZ GATMANNES
+
+          =
+
+GATMANNES A COPIE 1BIT
+
+Ce raisonnement ne détermine pas la direction de provenance.
+
+Pour chaque élément, il faut établir :
+
+OBJET / FICHIER
+
+      |
+
+      v
+
+PREMIERE PROVENANCE
+
+      |
+
+      v
+
+COMMIT / PARENT / TREE / BLOB
+
+      |
+
+      v
+
+UPSTREAM EVENTUEL
+
+      |
+
+      v
+
+DATE D'EXISTENCE
+
+      |
+
+      v
+
+PROPAGATION ENTRE REPOS
+
+      |
+
+      v
+
+LICENCE / NOTICE
+
+      |
+
+      v
+
+CONCLUSION
+
+Dans le cas du principal “smoking gun” utilisé contre GaTmaNnes, le correctif
+#205, l’accusation qualifie le commit présent chez 1bit de :
+
+"Original (your work)"
+
+Or exactement le MEME OBJET GIT existe également dans la lignée Soket1.
+
+Cela suffit à invalider le raisonnement :
+
+"present chez 1bit" = "original de 1bit"
+
+sans analyse supplémentaire de provenance.
+
+================================================================================
+
+DEPOTS ET PIECES PRINCIPALES
+================================================================================
+DOSSIER DE PREUVES :
+
+https://github.com/Tagman45/conflit--bit-system
+
+Le dépôt public existe et se présente comme dépôt de “preuve”. (GitHub)
+
+DEPOT DE SYNTHESE ASSOCIE :
+
+https://github.com/Tagman45/gglm-xdna2
+
+La recherche GitHub redirige actuellement les éléments documentaires pertinents
+vers le dossier conflit–bit-system. (GitHub)
+
+DEPOT DE CODE / SNAPSHOT GATMANNES :
+
+https://github.com/GaTmaNnes/xdna2-
+
+Fichier utilisé contre GaTmaNnes :
+
+AM101_kernels_20260815/runtime_modifs/ggml-xdna.cpp
+
+Permalink :
+
+https://github.com/GaTmaNnes/xdna2-/blob/
+
+a4fd528f3937cf9b3b01b8302e44413cf1d03e2f/
+
+AM101_kernels_20260815/runtime_modifs/ggml-xdna.cpp
+
+GitHub confirme le chemin, le commit a4fd528 et le fichier dans ce snapshot.
+(GitHub)
+
+================================================================================
+
+
+
+2. CHRONOLOGIE PUBLIQUE AVANT LE CONFLIT
+
+
+
+04 JUILLET 2026 — ETAT WINDOWS CHEZ 1BIT
+
+Issue :
+
+https://github.com/1bit-systems/1bit-systems/issues/20
+
+1bit publie un port Win32 expérimental.
+
+L’issue indique que le build compile sous Linux mais que trois inconnues
+Windows restent ouvertes :
+
+- ABI xrt_coreutil.dll
+
+- compatibilite des XCLBIN sous Windows
+
+- device path / xrt::device(0)
+
+L’issue dit explicitement :
+
+"Built on Linux, needs Windows validation."
+
+La preuve publique montre donc qu’au 4 juillet le chemin Windows n’était pas
+encore valide materiellement sur Windows. (GitHub)
+
+
+
+05 AOUT 2026 — ETAT XDNA2 WINDOWS CHEZ 1BIT
+
+Issue :
+
+https://github.com/1bit-MONSTER/1bit-MONSTER/issues/1504
+
+1bit écrit explicitement que son chemin XDNA2 est :
+
+Linux-only
+
+et que la soumission repose sur :
+
+Linux DRM amdxdna ioctl ABI
+
+L’issue précise également :
+
+no _WIN32 path
+
+no Windows NPU shim
+
+no reverse-engineered Windows driver constants
+
+anywhere in npu-infer/
+
+C’est une déclaration publique provenant de 1bit lui-même. (GitHub)
+
+Le dossier de preuves conserve la même formulation et la même interprétation
+chronologique. (GitHub)
+
+
+
+07/08 AOUT 2026 — COMMIT #205
+
+COMMIT COMPLET :
+
+18b583a1409a285c96731cff6596d4e4f2f075d7
+
+MESSAGE :
+
+xdna: #205 fix LIVE path matching V-permute as k_perm
+
+PARENT :
+
+0224991...
+
+AUTEUR GIT AFFICHE :
+
+openclaw
+
+CO-AUTEUR :
+
+Claude Fable 5
+
+FICHIER :
+
+ggml/src/ggml-xdna/ggml-xdna.cpp
+
+DIFF :
+
++9 / -2
+
+Le correctif remplace la détection permissive de k_perm/v_perm par une
+détection basée sur la largeur de projection KV.
+
+GitHub explique directement que l’ancien test pouvait prendre V-permute pour
+k_perm sur un modèle 1B et produire une géométrie d256_a1 incorrecte.
+(GitHub)
+
+================================================================================
+
+
+
+3. PIECE CENTRALE — #205 EXISTE CHEZ SOKET1 ET CHEZ 1BIT
+
+
+
+VERSION SOKET1
+
+URL :
+
+https://github.com/Soket1/llama.cpp-xdna/commit/
+
+18b583a1409a285c96731cff6596d4e4f2f075d7
+
+GitHub affiche :
+
+repository : Soket1/llama.cpp-xdna
+
+commit     : 18b583a
+
+parent     : 0224991
+
+author     : openclaw
+
+co-author  : Claude
+
+message    : #205 fix LIVE path matching V-permute as k_perm
+
+diff       : +9 / -2
+
+Le dépôt est lui-même indiqué comme :
+
+forked from albiol2004/llama.cpp
+
+(GitHub)
+
+
+
+VERSION 1BIT
+
+URL :
+
+https://github.com/1bit-MONSTER/llama.cpp/commit/
+
+18b583a1409a285c96731cff6596d4e4f2f075d7
+
+GitHub affiche :
+
+repository : 1bit-MONSTER/llama.cpp
+
+commit     : 18b583a
+
+parent     : 0224991
+
+author     : openclaw
+
+co-author  : Claude
+
+message    : #205 fix LIVE path matching V-permute as k_perm
+
+diff       : +9 / -2
+
+(GitHub)
+
+
+
+CONSTAT CRYPTOGRAPHIQUE
+
+Les deux dépôts résolvent :
+
+18b583a1409a285c96731cff6596d4e4f2f075d7
+
+Un commit Git identifié par exactement le même SHA représente le même objet
+Git.
+
+Il ne s’agit donc pas seulement de :
+
+"code similaire"
+
+mais de :
+
+MEME OBJET GIT
+
+La représentation correcte est :
+
+                   0224991...
+
+                       |
+
+                       v
+
+                   18b583a
+
+                       |
+
+         +-------------+-------------+
+
+         |                           |
+
+         v                           v
+
+Soket1/llama.cpp-xdna        1bit-MONSTER/llama.cpp
+
+         |                           |
+
+         +-------------+-------------+
+
+                       |
+
+              MEME OBJET GIT #205
+
+La seule présence de ce commit chez 1bit ne démontre donc PAS :
+
+1bit = source originale
+
+et ne permet pas de qualifier automatiquement la même séquence retrouvée
+ailleurs de :
+
+copie depuis 1bit
+
+================================================================================
+
+
+
+4. PROBLEME DANS LA PIECE ACCUSATOIRE CONTRE GATMANNES
+
+Le document accusatoire présente :
+
+Original (your work) — 1bit-MONSTER/llama.cpp
+
+puis :
+
+Copy (gatman) — GaTmaNnes/xdna2-
+
+et utilise #205 comme :
+
+"Smoking gun"
+
+Le problème méthodologique est immédiat :
+
+SOURCE AFFIRMEE :
+
+     1bit
+
+
+
+PREUVE UTILISEE :
+
+     commit 18b583a
+
+
+
+MAIS :
+
+     18b583a existe aussi chez Soket1
+
+     avec le même SHA
+
+     le même parent
+
+     le même auteur Git
+
+     le même message
+
+     le même patch
+
+Donc la pièce fournie ne démontre pas son propre préalable :
+
+"18b583a est original 1bit"
+
+Le permalink 1bit démontre seulement :
+
+1bit POSSEDE cet objet Git
+
+pas :
+
+1bit A CREE cet objet Git
+
+Les pages GitHub Soket1 et 1bit permettent cette vérification directement.
+(GitHub)
+
+================================================================================
+
+
+
+5. #205 DANS LE SNAPSHOT GATMANNES
+
+Le fichier visé est publiquement présent ici :
+
+https://github.com/GaTmaNnes/xdna2-/blob/
+
+a4fd528f3937cf9b3b01b8302e44413cf1d03e2f/
+
+AM101_kernels_20260815/runtime_modifs/ggml-xdna.cpp
+
+GitHub confirme :
+
+commit : a4fd528...
+
+path   : AM101_kernels_20260815/runtime_modifs/ggml-xdna.cpp
+
+(GitHub)
+
+Le document accusatoire identifie effectivement les lignes contenant la logique
+#205.
+
+Ce fait démontre :
+
+bloc #205 present dans snapshot GaTmaNnes
+
+Il ne démontre PAS, par lui-même :
+
+source = 1bit
+
+puisque le bloc a une provenance Git plus large déjà démontrée.
+
+================================================================================
+
+
+
+6. CHRONOLOGIE LOCALE GATMANNES AVANT L’ACCUSATION
+
+Le dossier de preuves conserve une trajectoire de travail antérieure au conflit :
+
+12/08
+
+  |
+
+  | ggml-xdna_EXP.cpp / lignée #205
+
+  v
+
+13-15/08
+
+  |
+
+  | backups locaux
+
+  | AM101_kernels_20260815
+
+  v
+
+15/08
+
+  |
+
+  | snapshot contenant déjà la lignée de code
+
+  v
+
+04/09
+
+  |
+
+  | publication / dépôt xdna2-
+
+  v
+
+05/09
+
+  |
+
+  | collaboration technique avec 1bit
+
+  v
+
+10/09
+
+  |
+
+  | upload public ultérieur du snapshot
+
+  v
+
+12/09
+
+  |
+
+  | accusation générale
+
+Le point crucial est :
+
+DATE D'UPLOAD GITHUB != NECESSAIREMENT DATE DE CREATION DU FICHIER
+
+Le dossier doit donc conserver :
+
+hash des backups
+
+metadata de fichiers
+
+archive originale
+
+logs
+
+SHA des snapshots
+
+preuves de restauration
+
+timestamps indépendants
+
+Le nom :
+
+AM101_kernels_20260815
+
+est cohérent avec cette trajectoire mais ne doit PAS être utilisé seul comme
+preuve de date.
+
+Les archives de travail des 13-15 août et la correspondance SHA avec l’upload
+ultérieur sont les pièces déterminantes du dossier historique.
+
+================================================================================
+
+
+
+7. 4-5 SEPTEMBRE — COLLABORATION FORMELLE
+
+Le dossier de preuve documente que le 4 septembre GaTmaNnes demande une
+validation technique indépendante.
+
+Le 5 septembre, 1bit décrit explicitement son domaine comme Linux-side et celui
+de GaTmaNnes comme Windows-side.
+
+Citation conservée dans le dossier :
+
+"Windows kernel/driver interfaces --- the one I don't have.
+
+ I've only run the Linux shim.
+
+ Your IOCTL-level reverse-engineering is the part I'd want most in return."
+
+Le dossier interprète donc correctement qu’à ce moment :
+
+1bit reconnait ne pas avoir cette partie Windows/driver
+
+1bit dit n'avoir execute que le Linux shim
+
+1bit demande explicitement le reverse IOCTL de GaTmaNnes "in return"
+
+(GitHub)
+
+================================================================================
+
+
+
+8. RAPPORT TECHNIQUE TRANSMIS PAR GATMANNES
+
+Le 5 septembre, GaTmaNnes transmet :
+
+FULL CROSS-VALIDATED ANALYSIS
+
+NaN / FlowKV / QKV16 / INT4 8-column failure
+
+Le dossier indique que le reproducer contient notamment :
+
+repo_0808
+
+commit 18b583a
+
+Llama-3.2-1B Q4_0
+
+QKV16
+
+FlowKV H16_KV4
+
+GEMV_INT4
+
+GEMV_INT4_V2
+
+SWIGLU_INT4
+
+624 appels CONT
+
+(GitHub)
+
+Puis 1bit répond :
+
+"Read the full cross-validation end to end --- agreed"
+
+et reprend des détails techniques précis :
+
+Failure A / Failure B
+
+GEMV INT4
+
+FlowKV
+
+Q NaN
+
+v1/v2
+
+K12288 vs K2048
+
+tsi=4
+
+m_input=8
+
+geometry-contract bug
+
+"COMPLETED != correct"
+
+Cela confirme que le rapport n’a pas seulement été envoyé :
+il a été lu et discuté techniquement. (GitHub)
+
+================================================================================
+
+
+
+9. “COLLABORATION RECORD” ET ENGAGEMENTS
+
+Le dossier conserve ensuite un document :
+
+XDNA2 INT4 GEMV Cross-Validation --- Collaboration Record
+
+Rôles indiqués :
+
+gatman45 :
+
+    Windows-side XDNA2 / Ryzen AI NPU execution
+
+
+
+1bit-MONSTER :
+
+    Linux-side XDNA2 / IRON / MLIR-AIE stack
+
+Le document contient une section :
+
+Commitments from our side
+
+avec trois éléments techniques :
+
+Packed-buffer diff
+
+Synthetic GEMV
+
+Descriptor checklist
+
+Le dossier indique qu’aucune livraison identifiable correspondante n’a été
+retrouvée dans les archives examinées au moment de la consolidation.
+(GitHub)
+
+================================================================================
+
+
+
+10. 12 SEPTEMBRE — DEMANDE DE CONTREPARTIE
+
+GaTmaNnes demande des informations précises :
+
+source/build AIE kernel -> XCLBIN
+
+Peano / LLVM-AIE
+
+DMA / BD
+
+instruction streams
+
+host-side buffer layout
+
+methodes de comparaison host layout / DMA / kernel
+
+Le dossier conserve ensuite la réponse :
+
+"stop stealing my knowledge and claiming it as your own"
+
+puis :
+
+"That repo is all my research not yours."
+
+1bit déclare également que GaTmaNnes ne lui donne pas de crédit et le qualifie
+de “Person non grata”.
+
+Le transcript examiné ne contient pas, à cet endroit, de liste détaillée de
+fichiers, commits ou résultats correspondant à la revendication générale.
+(GitHub)
+
+================================================================================
+
+
+
+11. 14 SEPTEMBRE — CHANGEMENT DE CADRAGE
+
+Deux jours plus tard, l’explication devient plus limitée.
+
+Citation conservée :
+
+"brand new repo cleanly made that is close to mine but different
+
+ but there some license problems"
+
+Le dossier note correctement que :
+
+"close to mine but different"
+
+est substantiellement différent de :
+
+"That repo is all my research not yours."
+
+Le transcript ne fournit toujours pas à cet endroit une matrice exhaustive
+fichier/commit/résultat établissant la revendication initiale.
+(GitHub)
+
+================================================================================
+
+
+
+12. LA CHRONOLOGIE WINDOWS CONTREDIT UNE APPROPRIATION TOTALE
+
+Au 5 août, 1bit écrit publiquement :
+
+XDNA2 path = Linux-only
+
+no _WIN32
+
+no Windows NPU shim
+
+no reverse-engineered Windows driver constants
+
+(GitHub)
+
+Le 5 septembre, il écrit à GaTmaNnes :
+
+Windows kernel/driver interfaces = "the one I don't have"
+
+"I've only run the Linux shim"
+
+IOCTL reverse-engineering = what he wants "in return"
+
+(GitHub)
+
+Il est donc difficile de soutenir simultanément, sans nouvelles preuves
+spécifiques, que :
+
+tout le travail Windows du repo GaTmaNnes
+
+    =
+
+travail propre de 1bit
+
+La chronologie publique montre au minimum que les deux parties travaillaient
+sur des zones différentes et que 1bit reconnaissait encore cette séparation
+le 5 septembre.
+
+================================================================================
+
+
+
+13. 1BIT RECONNAIT LUI-MEME DES COMPOSANTS TIERS
+
+Le CHANGELOG actuel de 1bit indique :
+
+2026.09.09 — relicensed MIT -> GPL-3.0-only
+
+et ajoute :
+
+Vendored third-party code keeps its own upstream licenses
+
+avec comme exemples :
+
+llama.cpp/ggml
+
+AMD CK examples
+
+ROCm/FastFlowLM-derived files
+
+Lemonade
+
+Zyphra models
+
+(GitHub)
+
+Le même CHANGELOG affirme également :
+
+"All 1bit.MONSTER code is original / clean-room and owned by the project"
+
+Cette formulation doit être lue avec la phrase suivante sur les composants
+tiers.
+
+Elle ne transforme pas automatiquement un objet Git provenant d’une lignée
+tierce en création originale 1bit.
+
+================================================================================
+
+
+
+14. POSITION DE SOKET1 DANS LA CHAINE
+
+Soket1/llama.cpp-xdna est publiquement indiqué comme :
+
+forked from albiol2004/llama.cpp
+
+(GitHub)
+
+Soket1 possède également :
+
+https://github.com/Soket1/IRON-windows
+
+Son README indique que le backend ggml-xdna Windows est :
+
+"Based on albiol2004/llama.cpp ggml-xdna branch"
+
+et précise que les fichiers ont ensuite été déplacés vers :
+
+llama.cpp-xdna/ggml/src/ggml-xdna/
+
+(GitHub)
+
+Cela confirme l’existence d’une lignée technique ggml-xdna indépendante de la
+seule présentation “1bit source” utilisée dans l’accusation.
+
+================================================================================
+
+
+
+15. ATTRIBUTION ET LICENCES — CE QUI PEUT ETRE DIT
+
+Il faut distinguer trois questions différentes :
+
+A. provenance Git
+
+B. droit de redistribution
+
+C. attribution / notices
+
+Le fait qu’un code soit sous MIT n’interdit PAS sa réutilisation.
+
+Mais une réutilisation ne permet pas de transformer sa provenance historique
+en :
+
+"travail original exclusif de celui qui le redistribue"
+
+si la généalogie Git démontre une origine tierce.
+
+Concernant Soket1, il faut encore examiner fichier par fichier :
+
+notice copyright
+
+LICENSE
+
+headers
+
+CREDITS
+
+commit d'introduction
+
+modifications originales
+
+pour déterminer si 1bit devait conserver une attribution nominative Soket1 ou
+seulement la notice MIT applicable.
+
+La question FACTUELLE est déjà distincte :
+
+1bit utilise #205 comme preuve de son originalité
+
+alors que #205 existe exactement dans la lignée Soket1.
+
+Cela n’est pas une question de licence :
+c’est une question de provenance.
+
+================================================================================
+
+
+
+16. “AIEBU_WRAPPER.H PROVES THE COPY” — NON
+
+L’accusation affirme :
+
+aiebu_wrapper.h referenced but not vendored
+
+"proves the copy"
+
+Cette conclusion est trop forte.
+
+Un include absent peut venir de :
+
+snapshot incomplet
+
+dépendance upstream
+
+sous-arbre manquant
+
+fichier généré
+
+fork incomplet
+
+extraction partielle
+
+La présence de :
+
+#include "aiebu_wrapper.h"
+
+peut établir une dépendance manquante.
+
+Elle ne détermine PAS automatiquement :
+
+provenance = 1bit
+
+Pour établir cela, il faut démontrer :
+
+aiebu_wrapper.h spécifique à 1bit
+
++
+
+aucun upstream antérieur
+
++
+
+arrivée du include depuis 1bit
+
++
+
+chronologie compatible
+
+================================================================================
+
+
+
+17. MODELING_QWEN3_5.PY — LA PIECE ACCUSATOIRE NOMME ELLE-MEME L’UPSTREAM
+
+L’accusation indique :
+
+modeling_qwen3_5.py = verbatim HuggingFace copy
+
+SHA-identical
+
+Cela démontre justement une source tierce identifiable :
+
+Hugging Face / Transformers
+
+Si deux repos contiennent un fichier SHA-identique provenant de Hugging Face,
+cela ne démontre pas :
+
+repo A -> repo B
+
+mais :
+
+upstream commun possible / démontré
+
+Cette pièce ne peut donc pas être utilisée seule pour prouver une copie depuis
+1bit.
+
+================================================================================
+
+
+
+18. OP.PY — PIECE A ANALYSER, PAS CONCLUSION
+
+L’accusation rapproche :
+
+GaTmaNnes/.../op.py
+
+de :
+
+compile.py chez 1bit qui importe AIEDecodeLayerF3Best
+
+Cela constitue un indice de relation technique.
+
+Mais il faut encore établir :
+
+premier commit de op.py
+
+auteur
+
+parent
+
+upstream
+
+blob SHA
+
+patch-id
+
+présence dans Soket1/albiol/IRON
+
+chronologie des branches
+
+Sans cette généalogie, la relation d’import ne détermine pas la direction.
+
+================================================================================
+
+
+
+19. “99.6 % RETAINED VERBATIM” — CE QUE CELA PROUVE / NE PROUVE PAS
+
+Si la quantification :
+
+source 21,486 lignes
+
+gatman 23,309 lignes
+
+79 removed
+
+1,902 added
+
+81 hunks
+
+99.6 % retained
+
+est reproduite indépendamment, elle démontre une très forte ascendance commune
+du fichier.
+
+Elle ne démontre pas la direction :
+
+1bit -> GaTmaNnes
+
+si le fichier source lui-même appartient à une lignée amont partagée.
+
+Une forte similarité prouve :
+
+origine commune / dérivation
+
+La direction exige :
+
+chronologie + commits + upstream.
+
+================================================================================
+
+
+
+20. LA FAIBLESSE CENTRALE DE L’ACCUSATION
+
+L’accusation utilise :
+
+similitude
+
+comme substitut à :
+
+provenance
+
+Schéma accusatoire :
+
+1bit file
+
+   |
+
+   | similarity
+
+   v
+
+GaTmaNnes file
+
+   |
+
+   v
+
+"copied from 1bit"
+
+Schéma forensique correct :
+
+                UPSTREAM(S)
+
+                   |
+
+        +----------+----------+
+
+        |                     |
+
+        v                     v
+
+     Soket1                 1bit
+
+        |                     |
+
+        +----------+----------+
+
+                   |
+
+             objects/blobs
+
+                   |
+
+                   v
+
+              GaTmaNnes
+
+Il faut établir CHAQUE arête.
+
+#205 démontre précisément pourquoi cette distinction est indispensable.
+
+================================================================================
+
+
+
+21. ARGUMENT DEFENSIF CENTRAL
+
+La défense n’est PAS :
+
+"Tout mon code est original."
+
+La défense robuste est :
+
+"Chaque composant doit être attribué à son véritable upstream."
+
+Donc :
+
+code propre GaTmaNnes
+
+    -> attribution GaTmaNnes
+
+
+
+code Soket1 / albiol / llama.cpp / AMD / HF
+
+    -> attribution upstream réel
+
+
+
+code réellement issu de 1bit
+
+    -> attribution 1bit si démontré
+
+Mais :
+
+code présent chez 1bit
+
+    != automatiquement
+
+code créé par 1bit
+
+Et :
+
+similitude avec un repo 1bit
+
+    != automatiquement
+
+copie depuis 1bit
+
+================================================================================
+
+
+
+22. ARGUMENT PARTICULIER #205
+
+PREMISSE DE L’ACCUSATION :
+
+[P1] #205 appartient à 1bit
+
+[P2] GaTmaNnes contient #205
+
+--------------------------------
+
+[C]  GaTmaNnes a copié 1bit
+
+PROBLEME :
+
+[P1] n'est pas démontrée par la preuve fournie.
+
+FAIT PUBLIC :
+
+Soket1 contient exactement 18b583a
+
+1bit contient exactement 18b583a
+
+(GitHub)
+
+DONC :
+
+possession de #205 par 1bit
+
+    !=
+
+originalité de #205 chez 1bit
+
+La conclusion accusatoire ne suit donc pas des pièces citées.
+
+================================================================================
+
+
+
+23. ARGUMENT PARTICULIER WINDOWS
+
+05/08 :
+
+1bit :
+
+Linux-only
+
+no Windows shim
+
+no Windows reverse-engineered constants
+
+(GitHub)
+
+05/09 :
+
+1bit -> GaTmaNnes :
+
+Windows driver interfaces = "the one I don't have"
+
+IOCTL reverse engineering wanted "in return"
+
+(GitHub)
+
+12/09 :
+
+1bit :
+
+"That repo is all my research not yours"
+
+(GitHub)
+
+14/09 :
+
+description recadree :
+
+"close to mine but different"
+
++ license problems
+
+(GitHub)
+
+Cette chronologie ne permet pas de traiter l’affirmation du 12 septembre comme
+un fait technique établi sans pièces supplémentaires.
+
+================================================================================
+
+
+
+24. ATTAQUES PERSONNELLES / ELEMENTS NON TECHNIQUES
+
+Ne déterminent PAS la provenance du code :
+
+popularité du dépôt
+
+nombre de stars
+
+niveau technique supposé
+
+usage d'IA
+
+opinion sur la personne
+
+réputation
+
+motivation supposée
+
+style des README
+
+nombre de repositories
+
+personnalité
+
+conflit relationnel
+
+La seule méthode valide est :
+
+fichier
+
+commit
+
+blob
+
+parent
+
+upstream
+
+date
+
+archive
+
+licence
+
+diff
+
+================================================================================
+
+
+
+25. STANDARD DE PREUVE
+
+PROUVE
+
+Artefact exact et vérifiable :
+
+commit
+
+SHA
+
+blob
+
+fichier
+
+issue
+
+log
+
+archive
+
+message original
+
+binaire
+
+hash
+
+CORROBORE
+
+Plusieurs sources indépendantes convergent.
+
+PLAUSIBLE
+
+Chronologie et similarités compatibles mais dérivation non démontrée.
+
+NON PROUVE
+
+Affirmation sans chaîne suffisante.
+
+CONTREDIT
+
+Une pièce vérifiable incompatible avec l’affirmation.
+
+================================================================================
+
+
+
+26. CLASSIFICATION ACTUELLE
+
+CLAIM :
+“18b583a existe chez 1bit”
+
+STATUS :
+PROUVE
+
+PREUVE :
+GitHub 1bit commit page
+(GitHub)
+
+CLAIM :
+“18b583a existe chez Soket1”
+
+STATUS :
+PROUVE
+
+PREUVE :
+GitHub Soket1 commit page
+(GitHub)
+
+CLAIM :
+“les deux sont le même objet Git”
+
+STATUS :
+PROUVE
+
+PREUVE :
+SHA complet identique + mêmes métadonnées visibles
+(GitHub)
+
+CLAIM :
+“#205 est donc original 1bit”
+
+STATUS :
+NON PROUVE PAR LA PIECE CITE
+
+CLAIM :
+“le bloc #205 chez GaTmaNnes prouve une copie depuis 1bit”
+
+STATUS :
+NON PROUVE
+
+CLAIM :
+“le fichier GaTmaNnes contient le bloc de cette lignée”
+
+STATUS :
+PROUVE / VERIFIABLE
+
+PREUVE :
+snapshot public GaTmaNnes
+(GitHub)
+
+CLAIM :
+“1bit n’avait pas encore le chemin Windows complet le 05/08”
+
+STATUS :
+PROUVE PAR DECLARATION 1BIT
+
+PREUVE :
+issue #1504
+(GitHub)
+
+CLAIM :
+“1bit demandait le reverse IOCTL Windows de GaTmaNnes le 05/09”
+
+STATUS :
+DOCUMENTE DANS LE DOSSIER DE PREUVE
+
+PREUVE :
+transcript consolidé
+(GitHub)
+
+CLAIM :
+“1bit a lu le rapport technique transmis”
+
+STATUS :
+DOCUMENTE
+
+PREUVE :
+“Read the full cross-validation end to end — agreed”
++ réponse détaillée au contenu
+(GitHub)
+
+CLAIM :
+“1bit a fourni ensuite une liste technique exhaustive de ce qui aurait été
+volé”
+
+STATUS :
+NON RETROUVE DANS LE TRANSCRIPT EXAMINE
+
+PREUVE :
+le dossier constate l’absence de cette liste à l’endroit de l’accusation.
+(GitHub)
+
+CLAIM :
+“le cadrage du 14/09 est identique à celui du 12/09”
+
+STATUS :
+CONTREDIT
+
+12/09 :
+“That repo is all my research not yours”
+
+14/09 :
+“close to mine but different”
++ license problems
+
+(GitHub)
+
+================================================================================
+
+
+
+27. CE QUI RESTE A VERROUILLER POUR UNE DEFENSE FORENSIQUE MAXIMALE
+
+A. HASHES REELS DES BACKUPS 13-15 AOUT
+
+B. SHA256 DES ARCHIVES ORIGINALES
+
+C. PREUVE DE L’IDENTITE ENTRE LE BACKUP 15/08 ET L’UPLOAD 10/09
+
+D. git cat-file -p 18b583a DANS CHAQUE CLONE HISTORIQUE
+
+E. git show –format=fuller 18b583a
+
+F. git rev-parse 18b583a^{tree}
+
+G. git rev-parse 18b583a^
+
+H. git patch-id –stable POUR DETECTER LES REBASE/CHERRY-PICKS
+
+I. BLOB SHA DU ggml-xdna.cpp AUX ETAPES :
+albiol
+Soket1
+1bit
+GaTmaNnes
+
+J. HISTORIQUE DE op.py
+
+K. HISTORIQUE DE aiebu_wrapper.h
+
+L. NOTICE / LICENCE EXACTE ATTACHEE AUX DELTAS SOKET1
+
+M. EVENTUELLE ATTRIBUTION SOKET1 DANS :
+LICENSE
+NOTICE
+CREDITS
+THIRD_PARTY
+README
+CHANGELOG
+HEADERS
+
+================================================================================
+
+
+
+28. CONCLUSION DEFENSIVE
+
+Les preuves actuellement disponibles permettent de soutenir la position
+suivante :
+
+GaTmaNnes ne nie pas l’existence de code provenant de lignées open-source
+communes.
+La provenance doit être établie élément par élément.
+Le principal “smoking gun” #205 utilisé contre GaTmaNnes ne démontre pas que
+le correctif est original à 1bit.
+Le même commit complet 18b583a... existe publiquement chez Soket1 et chez
+1bit avec le même parent, le même auteur Git, le même message et le même
+patch. (GitHub)
+Par conséquent, utiliser la seule copie 1bit de cet objet comme
+“Original (your work)” est insuffisant pour déterminer la provenance.
+Le dossier de preuves documente en parallèle que 1bit reconnaissait encore
+le 5 septembre ne pas disposer de la partie Windows kernel/driver et
+demandait le reverse IOCTL de GaTmaNnes “in return”.
+(GitHub)
+Il confirme ensuite avoir lu intégralement le rapport technique envoyé par
+GaTmaNnes. (GitHub)
+Le 12 septembre, l’accusation devient générale :
+“That repo is all my research not yours.”
+sans liste technique exhaustive jointe dans le transcript examiné.
+(GitHub)
+Le 14 septembre, l’explication est recadrée en :
+“close to mine but different”
++ problèmes de licence,
+formulation matériellement différente.
+(GitHub)
+Les questions de licence doivent être traitées séparément des questions
+de provenance.
+La présence de code tiers ne démontre pas sa provenance depuis 1bit si un
+upstream antérieur ou commun existe.
+Toute conclusion sérieuse doit donc être fondée sur :
+COMMIT + PARENT + BLOB + UPSTREAM + DATE + ARCHIVE + LICENCE
+et non sur :
+SIMILARITE + DATE D’UPLOAD + ACCUSATION.
+
+================================================================================
+
+
+
+29. FORMULE COURTE POUR MODERATEUR
+
+The main “smoking gun” used against my repository is commit
+18b583a1409a285c96731cff6596d4e4f2f075d7 (#205).
+
+The accusation labels the 1bit-MONSTER copy of that commit as “Original
+(your work)” and treats the presence of the same code in my archive as proof
+that I copied it from 1bit.
+
+However, GitHub resolves the exact same commit SHA in
+Soket1/llama.cpp-xdna, with the same parent, author metadata, message and patch.
+
+Therefore the cited evidence proves that 1bit contains the object; it does not
+prove that 1bit is its original source.
+
+My defense is not that every file in my archive is original work. My position
+is that each file must be attributed to its actual upstream, and the direction
+of derivation must be established through Git history, blobs, parents,
+archives and dates rather than similarity alone.
+
+The collaboration transcript also records that on September 5, 1bit described
+the Windows kernel/driver interfaces as “the one I don’t have” and requested
+my IOCTL-level reverse-engineering “in return”. After I supplied a substantial
+technical cross-validation report, 1bit confirmed reading it end-to-end.
+
+The later statement that my repository was “all my research not yours” should
+therefore be tested against the same evidentiary standard: exact files,
+commits, upstreams and dates.
+
+================================================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Dossier factuel de provenance et de collaboration --- GaTmaNnes / 1bit-MONSTER
 
 Période principale examinée : 4--14 septembre 2026
