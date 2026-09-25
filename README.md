@@ -7,7 +7,57 @@
 
 
 
+# INDEX DES CAPTURES D’ÉCRAN — Raccordement preuves
 
+**Dépôt :** Tagman45/conflit--bit-system  
+**Date de mise à jour :** 25 septembre 2026  
+**Objectif :** Lier chaque capture aux événements documentés dans CHRONOLOGIE_PREUVES.md, DOSSIER_PROVENANCE et README.
+
+---
+
+## Captures principales (moments critiques)
+
+| Date / Heure | Événement | Fichier(s) | Description |
+|--------------|-----------|------------|-------------|
+| **4 sept 2026 – 13:26** | Annonce initiale de GaTmaNnes | `Capture d’écran_12-9-2026_195324_discord.com.jpeg` | Message complet « I have been working on AMD XDNA2 / Ryzen AI NPU execution on Windows for almost a year… ». Horodatage visible. |
+| **5 sept 2026** | Collaboration + validation technique | `Capture d’écran_12-9-2026_19544_discord.com.jpeg` | Thread du 5 septembre : réponse de 1bit (« This is close to home… »), validation « Read the full cross-validation end to end — agreed », et Collaboration Record. |
+| **12 sept 2026 – ~14:40** | Accusation publique | `IMG_0760.png`<br>`IMG_0761.png` | Message de 1bit : « stop stealing my knowledge… That repo is all my research not yours. Person non grata now. » + réponse de GaTmaNnes demandant des précisions. |
+| **14 sept 2026 – 10:39 / 10:50** | Demande de preuves + réponse de 1bit | `IMG_0775.jpeg` | Échange où GaTmaNnes demande les éléments précis, 1bit répond « I couldn’t give a shit… My agent just did a broad overview of your repo dude. » |
+| **14 sept 2026 – suite** | Explications et abandon | `IMG_0780.png`<br>`IMG_0781.png` | Messages de 1bit sur les « alarm bells », l’agent, le « complete meltdown » et le contexte anniversaire. |
+
+---
+
+## Documents textuels associés (non-image)
+
+| Document | Fichier | Lien avec les captures |
+|----------|---------|------------------------|
+| Collaboration Record (5 sept) | `1bit-monster-collab-record.md` | Visible dans la Capture du 5 septembre |
+| MD DEVELOPER NOTICE (9 sept) | `amd-dev-xdna2-license-notice (1).txt` | Mentionné dans les échanges du 12 septembre |
+| Réponse technique de 1bit | `1bit-monster-reply.txt` | Suite directe de la validation du 5 septembre |
+
+---
+
+## Captures secondaires / contexte
+
+| Fichier | Contenu | Utilité |
+|---------|---------|---------|
+| `IMG_0757.png` à `IMG_0759.png` | Messages du canal #general (début 12 sept) | Contexte avant l’accusation |
+| `IMG_0782.png` et suivantes | Suite des échanges et réactions | Complément |
+| `IMG_0900.png` | Échange avec Jeremy Fowers (21-22 sept) | Hors conflit principal (Lemonade) |
+| `IMG_0940.png` | Règles du serveur 1bit-MONSTER (24 sept) | Contexte communautaire post-conflit |
+| `(300) Discord _ _help_ _ 1bit-MONSTER.pdf` | Export PDF du canal help | Archive complémentaire |
+
+---
+
+## Notes importantes
+
+- Les deux fichiers nommés `Capture d’écran_12-9-2026_…` ont été pris le 12 septembre en scrollant l’historique, mais leur **contenu** correspond bien au **4 et 5 septembre**.
+- Aucune capture n’a été modifiée. Toutes sont des screenshots bruts.
+- Les preuves GitHub (issues, commits, SHA) restent les pièces les plus solides. Les captures Discord servent de complément visuel et de contexte relationnel.
+
+---
+
+**Statut :** Index complet – tous les moments listés dans CHRONOLOGIE_PREUVES.md section « Captures d’écran à prendre » sont maintenant raccordés.
 
 
 
