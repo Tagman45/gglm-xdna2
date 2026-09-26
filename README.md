@@ -3,7 +3,551 @@
 
 
 
+DEX COMPLET DES CAPTURES D’ÉCRAN
 
+Tagman45/conflit--bit-system
+
+Date de mise à jour : 26 septembre 2026
+Objectif : Raccorder chaque capture aux événements, avec date et heure visibles.
+
+
+
+1. MOMENTS CRITIQUES DU CONFLIT PRINCIPAL (1bit)
+
+
+
+
+
+
+
+Date / Heure
+
+
+
+Événement
+
+
+
+Fichier(s)
+
+
+
+Contenu visible
+
+
+
+
+
+4 sept 2026 – 13:26
+
+
+
+Annonce initiale de GaTmaNnes
+
+
+
+Capture d’écran_12-9-2026_195324_discord.com.jpeg
+
+
+
+Message complet : « I have been working on AMD XDNA2 / Ryzen AI NPU execution on Windows for almost a year… ». Canal #help. Horodatage 04/09/2026 13:26.
+
+
+
+
+
+5 sept 2026
+
+
+
+Collaboration + validation technique
+
+
+
+Capture d’écran_12-9-2026_19544_discord.com.jpeg
+
+
+
+Thread complet du 5 septembre : réponse de 1bit (« This is close to home… »), validation « Read the full cross-validation end to end — agreed », Collaboration Record, partage technique 35 Ko, lien Issue #636.
+
+
+
+
+
+12 sept 2026 – 14:39 / 14:40
+
+
+
+Accusation publique
+
+
+
+IMG_0760.png
+IMG_0761.png
+
+
+
+1bit poste le fichier amd-dev-xdna2-license-notice.txt puis écrit : « stop stealing my knowledge… That repo is all my research not yours. Person non grata now. » Réponse de GaTmaNnes à 15:31 demandant des précisions.
+
+
+
+
+
+14 sept 2026 – ~10:49 / 10:50
+
+
+
+Demande de preuves + réponse de 1bit
+
+
+
+IMG_0775.jpeg
+
+
+
+GaTmaNnes demande les éléments précis. 1bit répond : « I couldn’t give a shit… My agent just did a broad overview of your repo dude. » + « You can crash my discord all day the facts don’t change. »
+
+
+
+
+
+14 sept 2026 – 17:46
+
+
+
+Explications de 1bit (alarm bells)
+
+
+
+IMG_0780.png
+IMG_0781.png
+
+
+
+1bit : « The alarm bells were not rung by me… lemonade discord users went ape shit… sept 12 was bday… » + compteur de tokens (58 milliards).
+
+
+
+2. CONVERSATION PRIVÉE AVEC GERAMYL (22–24 septembre)
+
+
+
+
+
+
+
+Date / Heure
+
+
+
+Événement
+
+
+
+Fichier(s)
+
+
+
+Contenu visible
+
+
+
+
+
+22 sept 2026 – 07:50
+
+
+
+geramyl entre dans le conflit
+
+
+
+IMG_0951.png
+
+
+
+« What is going on? I’m trying to honestly stay out of this… I’m gonna get to the bottom of all this. »
+
+
+
+
+
+22 sept 2026 – 08:01
+
+
+
+Position morale de geramyl
+
+
+
+IMG_0951.png
+IMG_0952.png
+
+
+
+« I’m not a fan myself of someone stealing someone else’s work… I honestly don’t know how to prove it… complete analysis of both repositories… »
+
+
+
+
+
+22 sept 2026 – 08:08
+
+
+
+Suite + lien Reddit Jev
+
+
+
+IMG_0953.png
+IMG_0954.png
+
+
+
+« AI can also easily use other people’s work… Without your knowledge or consent even. » + lien r/LocalLLaMA.
+
+
+
+
+
+22 sept 2026 – 08:24
+
+
+
+GaTmaNnes envoie ses résultats
+
+
+
+IMG_0954.png
+IMG_0955.png
+
+
+
+Message technique Adaptive XDNA2 (GEMM INT8, 1.683 / 4.905 / 6.009 TOPS).
+
+
+
+
+
+22 sept 2026 – 08:33 / 09:05 / 09:09 / 09:12
+
+
+
+Échanges légers + présentation projet
+
+
+
+IMG_0960.png
+
+
+
+Blague sur les Mexicains, traductions, présentation du runtime adaptatif.
+
+
+
+
+
+23 sept 2026 – 23:14
+
+
+
+geramyl refuse d’aider
+
+
+
+(transcription + captures associées)
+
+
+
+« I can't help, I seen some analysis… I don't see any credits given. »
+
+
+
+
+
+23 sept 2026 – 23:53
+
+
+
+geramyl doit revérifier
+
+
+
+(transcription)
+
+
+
+« actually hold on / i need to double check this analysis / sometimes I hate AI »
+
+
+
+
+
+24 sept 2026 – 01:03
+
+
+
+geramyl envoie le « smoking gun »
+
+
+
+(message.txt + captures)
+
+
+
+Document « gatman — copied-code proof links » centré sur #205.
+
+
+
+
+
+24 sept 2026 – 08:27 / 08:53
+
+
+
+Insistance sur les commentaires identiques puis recul
+
+
+
+(transcription)
+
+
+
+« the comment and code was word for word the same… » puis « the only issue… is credit… i havn't looked at the repo idk if its there or not. »
+
+
+
+3. CAPTURES DE CONTEXTE / SECONDAIRES
+
+
+
+
+
+
+
+Fichier
+
+
+
+Date approximative
+
+
+
+Contenu
+
+
+
+Utilité
+
+
+
+
+
+IMG_0757.png → IMG_0759.png
+
+
+
+12 sept
+
+
+
+Messages #general avant l’accusation
+
+
+
+Contexte immédiat
+
+
+
+
+
+IMG_0782.png et suivantes
+
+
+
+14 sept
+
+
+
+Suite des échanges 1bit
+
+
+
+Complément
+
+
+
+
+
+IMG_0900.png → IMG_0903.png
+
+
+
+21-22 sept
+
+
+
+Échanges avec Jeremy Fowers (Lemonade)
+
+
+
+Contexte écosystème
+
+
+
+
+
+IMG_0940.png
+
+
+
+24 sept 2026
+
+
+
+Règles du serveur 1bit-MONSTER
+
+
+
+Règle 7 : « No code theft – zero tolerance ». Mention d’« Evidence of the last case is pinned below. »
+
+
+
+
+
+IMG_0942.png → IMG_0963.png
+
+
+
+22-24 sept
+
+
+
+Suite conversation geramyl + captures techniques
+
+
+
+Complément conversation privée
+
+
+
+
+
+(300) Discord _ _help_ _ 1bit-MONSTER.pdf
+
+
+
+—
+
+
+
+Export PDF du canal #help
+
+
+
+Archive complémentaire
+
+
+
+4. DOCUMENTS TEXTUELS LIÉS AUX CAPTURES
+
+
+
+
+
+
+
+Document
+
+
+
+Fichier
+
+
+
+Lien avec les captures
+
+
+
+
+
+Collaboration Record (5 sept)
+
+
+
+1bit-monster-collab-record.md
+
+
+
+Visible dans la capture du 5 septembre
+
+
+
+
+
+MD DEVELOPER NOTICE (9 sept)
+
+
+
+amd-dev-xdna2-license-notice…
+
+
+
+Posté par 1bit le 12 sept (IMG_0760) et joint à geramyl
+
+
+
+
+
+Réponse technique 1bit
+
+
+
+1bit-monster-reply.txt
+
+
+
+Suite de la validation du 5 septembre
+
+
+
+
+
+Analyse geramyl
+
+
+
+ANALYSE_GERAMYL_NEUTRALITE.md
+
+
+
+Synthèse de toute la section 2
+
+
+
+5. NOTES IMPORTANTES
+
+
+
+
+
+Les fichiers nommés Capture d’écran_12-9-2026_… ont été pris le 12 septembre en scrollant l’historique, mais leur contenu correspond bien au 4 et 5 septembre.
+
+
+
+Toutes les captures sont des screenshots bruts, non modifiés.
+
+
+
+Les preuves GitHub (SHA, commits, issues) restent les pièces les plus solides. Les captures Discord servent de complément visuel, de contexte relationnel et de preuve de posture.
+
+
+
+La conversation geramyl (section 2) est particulièrement importante car elle montre le passage de la neutralité déclarée à une prise de position, puis à un recul technique.
+
+
+
+Statut : Index mis à jour le 26 septembre 2026 — dates et heures extraites des captures visibles.
 
 
 
